@@ -1,3 +1,7 @@
+## Vigilante FDA — candidato de corrección, 6-dic-2026
+
+PO autorizó preparar el arreglo; no hay GO de producción. Base eebe660d. Respaldo de RSS oficial por pg_net para el HTTP 401 del lector Edge, con permisos solo service_role y sin datos de usuarios. [Alcance, pruebas y publicación dirigida](vigilante/FDA_RECOVERY_20261206.md). Aviso administrativo y acceso desde su tarjeta confirmados por el PO en teléfono. No declarar recuperación alojada hasta el postflight.
+
 ## #168 — ensayo2 implementado en rama, sin release
 
 Orden PO30-oct: #168 antes #169, implementación/QA/PR sin producción ni publicidad. Contrato histórico preservado; campaña pazo_la_en_202611 con qr_v2_en/cuidados_v2_en/app_v2_en. Única SQL nueva PREPARED_NOT_APPLIED, retención14d/gates/QA preservados. [Auditoría y alcance](marketing/ADS2_PREFLIGHT.md). Events Manager sin Pixel web PAZO observado: META_CONVERSION_NOT_VERIFIED. No nueva categoría de datos, proveedor activo ni activos publicitarios en Git. Próximo gate: revisión del PR/CI; lanzamiento reservado al PO.

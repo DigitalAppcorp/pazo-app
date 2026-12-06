@@ -24,6 +24,9 @@ grant execute on function auth.uid(), auth.jwt() to anon, authenticated, service
 
 -- pg_net and pg_cron stand-ins: calls are recorded, never sent.
 create table net.calls(id bigint generated always as identity primary key, url text, headers jsonb);
+create table net._http_response(id bigint primary key,status_code integer,content text,timed_out boolean,error_msg text);
+create function net.http_get(url text, params jsonb default '{}'::jsonb, headers jsonb default '{}'::jsonb, timeout_milliseconds integer default 5000) returns bigint
+language sql as $$ insert into net.calls(url,headers) values(url,headers) returning id $$;
 create function net.http_post(url text, headers jsonb, body jsonb, timeout_milliseconds integer) returns bigint
 language sql as $$ insert into net.calls(url,headers) values(url,headers) returning id $$;
 create table cron.job(jobid bigint generated always as identity primary key, jobname text unique, schedule text, command text);

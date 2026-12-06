@@ -15,7 +15,7 @@ const pendingReengagement=['20261108130000','20261108131000','20261108132000'] /
 const pendingTestAccounts=['20261109090000'] // PO order 8-nov-2026: test accounts out of the figures; directed install only.
 const pendingConfirmation=['20261106090005'] // Auth reminder candidate; not installed in hosted Supabase.
 // PO GO 3-nov-2026 (Vigilante, installed OFF): six directed additive migrations, see docs/vigilante/VIGILANTE_RELEASE_RUNBOOK.md.
-const directedVigilante=['20261103200000','20261103201000','20261103202000','20261103210000','20261103220000','20261103230000']
+const directedVigilante=['20261103200000','20261103201000','20261103202000','20261103210000','20261103220000','20261103230000'].concat(['20261206104605']) // FDA fallback candidate: not installed; GO reserved.
 const pendingIntelligence=intelligence.records.map(r=>r.version).concat(['20261103120000','20261103110000','20261103100000','20261103100100','20261101222418','20261101222522','20261101222649','20261102120000','20261102130000','20261029120000','20261029121000','20261031032812','20261101120000','20261101120100','20261101130000','20261101140000','20261106120000']) // Separate prepared admin reporting initiative; no hosted installation.
 test('25 canonical hosted SQL files match SHA-256 snapshot digests',()=>{
   assert.equal(info.records.length,25)

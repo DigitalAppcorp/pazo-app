@@ -1,3 +1,7 @@
+## Respaldo FDA del Vigilante — candidato sin instalar (6-dic-2026)
+
+La ruta de respaldo usa pg_net existente para leer exclusivamente el RSS público oficial de FDA, sin identificadores ni datos de usuarios en la petición. Un registro privado guarda solo el request_id técnico y la fecha de la solicitud en curso; se vacía al consumirla o fallar. No se persiste el cuerpo en tablas de PAZO y se conserva la retención existente de respuestas de pg_net. RPC solo service_role, tabla con RLS forzada y sin grants a clientes. [Detalle](vigilante/FDA_RECOVERY_20261206.md). Sin nuevos proveedores ni analítica.
+
 ## Cuentas de prueba fuera de las cifras — candidato (8-nov-2026)
 
 Orden del PO del 8-nov-2026. No se recoge ningún dato nuevo de las personas; solo se clasifican cuentas internas.
