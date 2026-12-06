@@ -65,3 +65,52 @@ test('worker: rejects calls without the single-use token, and one failing source
   assert.equal(ingest[1].p_items[0].kind,'recall')
   assert.ok(!calls.some(c=>/decide|publish|notifications/.test(c[0])),'the worker never publishes')
 })
+
+const request = () => new Request('https://worker.invalid',{method:'POST',headers:{authorization:'Bearer '+'a'.repeat(64)}})
+const validFeed = () => rss([['Acme Recalls Dog Food Due to Mold','dog','https://www.fda.gov/a','Mon, 02 Nov 2026 09:00:00 EST']])
+const scenario = (fallback, fetchImpl = async()=>({ok:false,status:401})) => {
+  const calls=[]
+  const rpc=async(name,args)=>{
+    calls.push([name,args])
+    if(name==='pazo_vigilante_worker_admit')return true
+    if(name==='pazo_vigilante_due_sources')return ['fda_recalls']
+    if(name==='pazo_vigilante_fda_feed')return fallback
+    return {ok:true}
+  }
+  return {calls,worker:createVigilanteWorker({rpc,fetchImpl,userAgent:'test'})}
+}
+
+test('FDA Edge 401: an official feed retrieved by pg_net still produces normal findings',async()=>{
+  const {calls,worker}=scenario({status:200,body:validFeed()})
+  await worker(request())
+  const ingest=calls.find(([name])=>name==='pazo_vigilante_ingest')
+  assert.equal(ingest[1].p_items[0].params.brand,'Acme')
+  assert.ok(!calls.some(([name])=>name==='pazo_vigilante_source_failed'))
+})
+
+test('FDA pending asynchronous fetch neither ingests nor changes the failure counter',async()=>{
+  const {calls,worker}=scenario({pending:true})
+  assert.deepEqual(await (await worker(request())).json(),{fda_recalls:{pending:true}})
+  assert.ok(!calls.some(([name])=>/ingest|source_failed/.test(name)))
+})
+
+test('FDA network timeout also uses the fallback; a failed fallback stays a source failure',async()=>{
+  const {calls,worker}=scenario({status:504},async()=>{throw new Error('timeout')})
+  await worker(request())
+  assert.equal(calls.find(([name])=>name==='pazo_vigilante_source_failed')[1].p_error,'FDA fallback HTTP 504')
+  assert.ok(!calls.some(([name])=>name==='pazo_vigilante_ingest'))
+})
+
+test('FDA HTML with status 200 is rejected in both routes rather than recorded as a healthy empty feed',async()=>{
+  const {calls,worker}=scenario({status:200,body:'<html>Sign in</html>'},async()=>({ok:true,text:async()=>'<html>Sign in</html>'}))
+  await worker(request())
+  assert.equal(calls.find(([name])=>name==='pazo_vigilante_source_failed')[1].p_error,'Invalid FDA RSS feed')
+  assert.ok(!calls.some(([name])=>name==='pazo_vigilante_ingest'))
+})
+
+test('a healthy direct FDA fetch avoids the fallback and a valid empty RSS remains healthy',async()=>{
+  const {calls,worker}=scenario(null,async()=>({ok:true,text:async()=>rss([])}))
+  await worker(request())
+  assert.ok(!calls.some(([name])=>name==='pazo_vigilante_fda_feed'))
+  assert.deepEqual(calls.find(([name])=>name==='pazo_vigilante_ingest')[1].p_items,[])
+})

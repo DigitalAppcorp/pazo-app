@@ -94,16 +94,36 @@ const SOURCES = {
   fda_recalls: { url: 'https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/recalls/rss.xml', accept: 'application/rss+xml', parse: parseFdaRecalls },
 }
 
+// A login/challenge page with HTTP 200 is not a successful FDA reading.
+const fdaFeed = (text) => {
+  if (typeof text !== 'string' || text.length > 1000000 ||
+      !/<rss(?:\s|>)/i.test(text) || !/<channel(?:\s|>)/i.test(text) || !/<\/rss\s*>/i.test(text)) {
+    throw new Error('Invalid FDA RSS feed')
+  }
+  return parseFdaRecalls(text)
+}
+
 export function createVigilanteWorker({ rpc, fetchImpl = fetch, userAgent }) {
   const read = async (key) => {
     const source = SOURCES[key]
     if (!source) throw new Error('no reader for ' + key)
-    const response = await fetchImpl(source.url, {
-      redirect: 'follow', signal: AbortSignal.timeout(10000),
-      headers: { accept: source.accept, 'user-agent': userAgent },
-    })
-    if (!response.ok) throw new Error('HTTP ' + response.status)
-    return source.parse(await response.text())
+    try {
+      const response = await fetchImpl(source.url, {
+        redirect: 'follow', signal: AbortSignal.timeout(10000),
+        headers: { accept: source.accept, 'user-agent': userAgent },
+      })
+      if (!response.ok) throw new Error('HTTP ' + response.status)
+      const text = await response.text()
+      return key === 'fda_recalls' ? fdaFeed(text) : source.parse(text)
+    } catch (error) {
+      if (key !== 'fda_recalls') throw error
+      // FDA can reject the Edge egress while accepting the same public feed
+      // from pg_net. This RPC has no URL argument and is service-role only.
+      const fallback = await rpc('pazo_vigilante_fda_feed')
+      if (fallback?.pending === true) return null
+      if (fallback?.status !== 200) throw new Error('FDA fallback HTTP ' + (fallback?.status ?? 'unavailable'))
+      return fdaFeed(fallback.body)
+    }
   }
   return async (request) => {
     if (request.method !== 'POST') return new Response(null, { status: 405 })
@@ -115,6 +135,12 @@ export function createVigilanteWorker({ rpc, fetchImpl = fetch, userAgent }) {
     for (const key of due) {
       try {
         const items = await read(key)
+        // pg_net runs after commit. The next scheduler tick consumes its response;
+        // pending must neither reset source health nor create a false failure.
+        if (items === null) {
+          report[key] = { pending: true }
+          continue
+        }
         report[key] = await rpc('pazo_vigilante_ingest', { p_source_key: key, p_items: items })
       } catch (error) {
         report[key] = { error: String(error?.message ?? error).slice(0, 200) }
