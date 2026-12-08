@@ -142,6 +142,39 @@ Revisar después de siete días: `pazo_admin_return_tip_summary` (consejos dentr
 
 ---
 
+## Revisión de resultados — 8-dic-2026
+
+Consultas de solo lectura en producción (transacción `read only`), excluyendo QA y Administración con `marketing_private.is_reporting_owner`. Pedida por el PO.
+
+**Consejos de regreso, 8-nov a 8-dic:**
+
+| Consejo | En PAZO | Aceptados por el proveedor | Abiertos en 7 días | Paso hecho en 7 días |
+|---|---|---|---|---|
+| `return_no_pet` | 7 | 0 | 0 | 0 |
+| `return_share` | 7 | 0 | 0 | 0 |
+| `return_care` | 5 | 0 | 0 | 0 |
+
+- 14 cuentas recibieron al menos un consejo; una tuvo actividad posterior, sin relación causal demostrada. `push_private.outbox` no tiene filas `return_*`: **ningún consejo salió como push**.
+- 0 cuentas desactivaron los consejos. No es señal de tolerancia, porque no hubo push.
+- Puerta encendida y `phase_two=false`.
+
+**Cuentas reales:** 23 registradas (14 desde el 8-nov), 19 con correo confirmado y 12 mascotas. Identidades: 19 con correo y 6 con Google (una cuenta puede tener ambas). **0 cuidados** creados. **1 cuenta con push**, suscrita el 8-dic a las 08:15 UTC, con zona horaria y sin consejos todavía; su endpoint es FCM. **0 instalaciones detectadas** (puerta de PAZO instalada encendida). Actividad registrada: 17 cuentas con un solo día activo y 2 con dos días.
+
+**Por qué casi nadie tiene push (hipótesis, sin comprobar):**
+
+1. *Navegador dentro de Instagram o Facebook*, donde no se puede pedir el permiso (`detectPushEnvironment` devuelve `in-app-browser`). Es la hipótesis más consistente con los datos: las 12 cuentas con origen registrado vienen de Meta, y en los contadores de llegada (14 días) 39 de 45 son `social`. Falta el dato directo: la app no registra qué entorno de push detectó.
+2. *iPhone sin PAZO instalado* (`ios-needs-install`). Coherente con 0 instalaciones detectadas, pero no se registra el sistema operativo.
+3. *Permiso denegado o ignorado*, o *dispositivo sin soporte*. Sin datos: no se registra si la oferta se mostró ni qué respondió la persona.
+
+Los eventos de comportamiento y de tareas no incluyen ningún evento de push, notificaciones o instalación. **Con lo que se mide hoy no se puede saber cuál de las hipótesis pesa más.**
+
+**Propuestas para decidir (sin GO, no implementadas):**
+
+- Contador diario agregado, sin identificador, del entorno de push detectado (`in-app-browser`, `ios-needs-install`, `unsupported`, `denied`, `available`) y del resultado de la oferta (mostrada, aceptada, rechazada, omitida). Exige actualizar antes el aviso de privacidad y el inventario de datos, y el GO del PO.
+- En el navegador de Instagram o Facebook, una pantalla que explique cómo abrir PAZO en Chrome o Safari para activar los avisos e instalar la app.
+- Revisar por qué hay 0 cuidados aunque la sugerencia del punto 3 está publicada.
+- No activar la fase de 14 días ni la [bienvenida entre mascotas](MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md) hasta que más cuentas tengan push: hoy le llegaría a una sola persona.
+
 ## Registro
 
 | Fecha | Punto | Qué pasó |
@@ -161,3 +194,4 @@ Revisar después de siete días: `pazo_admin_return_tip_summary` (consejos dentr
 | 2026-11-08 | 4, 4b, 5 y subhoja | PUBLICADO: #219 → `main` `9429560b`, tres migraciones, worker v6, Vercel `dpl_9M9fFRMkqbcGV56fZtPbaV3ZYvES` y puertas encendidas a las 15:16 UTC. Ver «Cierre de la hoja». |
 | 2026-11-08 | 4, 4b, 5 y subhoja | #219 `417e3a93` con 15/15 workflows. El PO aprobó la tarjeta y confirmó ambos destinos de avisos y la instalación desde el teléfono. La cuenta instalada contó una vez tras dos aperturas. Se comprobó continuidad de campaña entre dos perfiles Chrome contra PostgreSQL aislado. Pendiente GO explícito para publicar el paquete y activar sus tres puertas. |
 | 2026-12-08 | Mejora nueva | [Bienvenida entre mascotas](MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md) registrada como pendiente y en desarrollo (diseño). Sin código. |
+| 2026-12-08 | Resultados | Revisión de solo lectura: 19 consejos en PAZO, 0 push, 0 aperturas y 0 avances; 1 de 23 cuentas reales con push y 0 cuidados. Ver «Revisión de resultados — 8-dic-2026». |

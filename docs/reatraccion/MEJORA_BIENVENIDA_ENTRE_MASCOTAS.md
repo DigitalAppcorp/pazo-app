@@ -57,6 +57,10 @@ Si te parece, el siguiente paso sería un documento corto con el flujo completo 
 
 ---
 
+## Dato a tener en cuenta (8-dic-2026)
+
+Solo 1 de 23 cuentas reales tiene avisos push activos, y ningún consejo de regreso llegó como push en un mes. El push de bienvenida le llegaría hoy a una sola persona. Ver «Revisión de resultados — 8-dic-2026» en la [hoja de ruta](HOJA_DE_RUTA_REATRACCION_20261106.md).
+
 ## Notas para quien programe
 
 Piezas existentes observadas en el código el 8-dic-2026 (comprobar de nuevo antes de empezar):
@@ -77,3 +81,4 @@ Piezas existentes observadas en el código el 8-dic-2026 (comprobar de nuevo ant
 | Fecha | Qué pasó |
 |---|---|
 | 2026-12-08 | Idea propuesta por el PO. Sugerencia aprobada y guardada tal cual. Estado: pendiente y en desarrollo (diseño), sin código. Siguiente paso: flujo completo para aprobar punto por punto y decisiones del PO. |
+| 2026-12-08 | Revisión de resultados: el alcance del push es el bloqueo principal. Sigue pendiente, sin código. |
