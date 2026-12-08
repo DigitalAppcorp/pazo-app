@@ -56,7 +56,30 @@ Propuesta, dentro de los toques que la persona ya hace:
 2. **El correo de confirmación es la salida de respaldo.** Si la persona sigue dentro de Meta al registrarse, la pantalla «Revisa tu correo» solo le pide abrir el enlace del correo, que inicia la sesión en un navegador normal. Dentro de Meta se **quita** «Ya confirmé: iniciar sesión», que es lo que devuelve a la persona al navegador donde los avisos no funcionan. Es una acción menos, no una más.
 3. **Fuera de Meta, nada cambia.**
 
-**Hay que verificarlo en teléfonos físicos antes de publicar,** porque el comportamiento depende de cada app y versión: Instagram y Facebook en Android y en iPhone. Si en alguna combinación no se puede abrir el navegador sin un toque extra, se queda solo con la salida del correo, y se le informa al PO.
+**Hay que verificarlo en teléfonos físicos antes de publicar,** porque el comportamiento depende de cada app y versión: Instagram y Facebook en Android y en iPhone.
+
+### Si Meta no deja abrir el navegador
+
+Pedido del PO (8-dic-2026): resolver el caso en que Instagram o Facebook bloqueen la salida automática, también sin botones nuevos. Se plantea en capas: si una falla, la siguiente recoge a la persona. Ninguna capa añade un toque para quien no la necesita.
+
+**Capa 1 — Intento automático en el primer toque.** Como arriba. PAZO comprueba si el cambio ocurrió: si a los pocos instantes la página sigue visible dentro de Meta, da el intento por fallido y continúa el registro ahí mismo, sin mensajes de error. El intento no se repite en cada toque.
+
+**Capa 2 — El correo de confirmación saca a la persona.** Quien se registra con correo tiene que abrir el enlace de confirmación sí o sí. Ese enlace lo abre la app de correo (Gmail, Mail, Outlook), no Instagram ni Facebook, e inicia la sesión ahí. Para que la persona siga en ese navegador y no vuelva a Meta:
+- Dentro de Meta, «Revisa tu correo» dice: «Abre el enlace del correo: PAZO se abrirá con tu cuenta lista para agregar a tu mascota». Hoy dice «Confirma tu correo y después inicia sesión», que invita a volver.
+- Dentro de Meta se quita «Ya confirmé: iniciar sesión». Quien confirme desde otro dispositivo, como una computadora, puede seguir entrando desde la pantalla normal de inicio de sesión.
+- La oferta de avisos, el primer cuidado y la tarjeta de instalar ya ocurren después de la primera mascota, así que suceden en el navegador normal.
+
+Falta comprobar en teléfonos físicos qué navegador usa cada app de correo. En Gmail para Android suele ser una pestaña de Chrome; en iPhone puede ser Safari o el navegador interno de Gmail. Se mide en el paso 1.
+
+**Capa 3 — Quedarse fuera de Meta para siempre: instalar PAZO.** Si la persona solo «visita» PAZO en Chrome o Safari, la próxima vez que vea un anuncio volverá a entrar por Meta. Por eso, la primera vez que esté en un navegador normal, la tarjeta de instalar (que ya existe) es la que la ancla: a partir de ahí abre PAZO desde el icono, donde los avisos funcionan. En iPhone coincide con el paso 3.
+
+**Capa 4 — Lo que queda: cuentas que ya usan PAZO dentro de Meta.** Son quienes ya entraron con contraseña dentro de Instagram o Facebook. Hoy en ese caso PAZO solo muestra un aviso corto donde se ofrecen los avisos.
+- No se añade ningún botón. Solo en los momentos en que los avisos importan (primera mascota, cuidado, mascota perdida), el texto explica cómo usar el menú propio de Instagram o Facebook: «Toca ··· arriba y elige Abrir en el navegador». Es el control de Meta, no un botón de PAZO, y solo aparece para quien está dentro de Meta.
+- No se muestra en ningún otro momento, para no insistir.
+
+**Capas descartadas por fricción:** obligar a entrar con un enlace por correo dentro de Meta (más pasos que la contraseña) y bloquear el uso de PAZO dentro de Meta (nadie llegaría a registrarse).
+
+**Cómo se decide qué capas quedan:** la medición del paso 1 dice en qué capa sale cada cuenta. Si la capa 1 funciona en una combinación de app y teléfono, se queda; si no, se apaga ahí y quedan las capas 2 a 4.
 
 **Cómo sabremos que funciona:** en la medición del paso 1, baja la proporción de cuentas cuya oferta de avisos ocurre dentro de Meta, y aparecen cuentas que pasaron de Meta a un navegador normal.
 
@@ -111,3 +134,4 @@ Hasta que más cuentas tengan avisos, no se encienden:
 |---|---|
 | 2026-12-08 | Hoja creada a pedido del PO. Propuesta sin GO y sin código. |
 | 2026-12-08 | El PO decidió: medición del paso 1 permanente e identificada por cuenta y mascota (no 14 días), y salida del navegador de Meta sin botones nuevos. De acuerdo con el resto. |
+| 2026-12-08 | El PO pidió resolver el caso en que Meta no deje abrir el navegador. Plan por capas en el paso 2, sin botones nuevos. Aún sin GO para unir a `main` ni empezar el paso 1. |
