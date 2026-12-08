@@ -142,6 +142,34 @@ Revisar después de siete días: `pazo_admin_return_tip_summary` (consejos dentr
 
 ---
 
+## Revisión de resultados — 8-dic-2026
+
+Consultas de solo lectura en producción (transacción `read only`), excluyendo QA y Administración con `marketing_private.is_reporting_owner`. Pedida por el PO.
+
+**Consejos de regreso, 8-nov a 8-dic:**
+
+| Consejo | En PAZO | Aceptados por el proveedor | Abiertos en 7 días | Paso hecho en 7 días |
+|---|---|---|---|---|
+| `return_no_pet` | 7 | 0 | 0 | 0 |
+| `return_share` | 7 | 0 | 0 | 0 |
+| `return_care` | 5 | 0 | 0 | 0 |
+
+- 14 cuentas recibieron al menos un consejo; una tuvo actividad posterior, sin relación causal demostrada. `push_private.outbox` no tiene filas `return_*`: **ningún consejo salió como push**.
+- 0 cuentas desactivaron los consejos. No es señal de tolerancia, porque no hubo push.
+- Puerta encendida y `phase_two=false`.
+
+**Cuentas reales:** 23 registradas (14 desde el 8-nov), 19 con correo confirmado y 12 mascotas. Identidades: 19 con correo y 6 con Google (una cuenta puede tener ambas). **0 cuidados** creados. **1 cuenta con push**, suscrita el 8-dic a las 08:15 UTC, con zona horaria y sin consejos todavía; su endpoint es FCM. **0 instalaciones detectadas** (puerta de PAZO instalada encendida). Actividad registrada: 17 cuentas con un solo día activo y 2 con dos días.
+
+**Por qué casi nadie tiene push (hipótesis, sin comprobar, corregidas con el PO):**
+
+1. *Vuelve al navegador de Instagram o Facebook.* El enlace del correo de confirmación casi siempre se abre fuera de Meta e inicia la sesión ahí (punto 4b). Pero la pantalla «Revisa tu correo», que sigue abierta en Meta, ofrece «Ya confirmé: iniciar sesión»; quien la usa sigue en un navegador donde no se puede pedir el permiso (`in-app-browser`).
+2. *iPhone sin PAZO instalado* (`ios-needs-install`). Coherente con 0 instalaciones detectadas, pero no se registra el sistema operativo.
+3. *Navegador normal, pero la oferta no se ve o el permiso se rechaza.* Las 6 cuentas con Google estaban por fuerza en un navegador normal (Google no permite iniciar sesión en el de Meta) y ninguna tiene push, así que el navegador de Meta no lo explica todo.
+
+No se puede saber cuál pesa más: no se registra si la oferta se mostró, qué respondió la persona ni el entorno detectado. Los eventos de comportamiento y de tareas no tienen nada de push ni de notificaciones, y el registro de auditoría de Auth está vacío.
+
+**Plan:** [hoja de ruta para que los avisos lleguen a los teléfonos](HOJA_DE_RUTA_ALCANCE_AVISOS_20261208.md). Propuesta sin GO.
+
 ## Registro
 
 | Fecha | Punto | Qué pasó |
@@ -161,3 +189,5 @@ Revisar después de siete días: `pazo_admin_return_tip_summary` (consejos dentr
 | 2026-11-08 | 4, 4b, 5 y subhoja | PUBLICADO: #219 → `main` `9429560b`, tres migraciones, worker v6, Vercel `dpl_9M9fFRMkqbcGV56fZtPbaV3ZYvES` y puertas encendidas a las 15:16 UTC. Ver «Cierre de la hoja». |
 | 2026-11-08 | 4, 4b, 5 y subhoja | #219 `417e3a93` con 15/15 workflows. El PO aprobó la tarjeta y confirmó ambos destinos de avisos y la instalación desde el teléfono. La cuenta instalada contó una vez tras dos aperturas. Se comprobó continuidad de campaña entre dos perfiles Chrome contra PostgreSQL aislado. Pendiente GO explícito para publicar el paquete y activar sus tres puertas. |
 | 2026-12-08 | Mejora nueva | [Bienvenida entre mascotas](MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md) registrada como pendiente y en desarrollo (diseño). Sin código. |
+| 2026-12-08 | Resultados | Revisión de solo lectura: 19 consejos en PAZO, 0 push, 0 aperturas y 0 avances; 1 de 23 cuentas reales con push y 0 cuidados. Ver «Revisión de resultados — 8-dic-2026». |
+| 2026-12-08 | Resultados | Hipótesis corregidas con el PO (el enlace del correo saca de Meta, pero «Ya confirmé: iniciar sesión» puede devolver ahí). Plan en [HOJA_DE_RUTA_ALCANCE_AVISOS_20261208.md](HOJA_DE_RUTA_ALCANCE_AVISOS_20261208.md). |

@@ -1,0 +1,137 @@
+# Hoja de ruta — que los avisos lleguen a los teléfonos
+
+Fecha: 8 de diciembre de 2026. Pedida por el PO tras la [revisión de resultados del 8-dic-2026](HOJA_DE_RUTA_REATRACCION_20261106.md#revisión-de-resultados--8-dic-2026).
+
+**Estado: PROPUESTA APROBADA EN DIRECCIÓN POR EL PO (8-dic-2026), con las decisiones de los pasos 1 y 2. Nada está programado ni publicado.** Cada punto necesita el GO del PO. Rigen las reglas de la [hoja de reatracción](HOJA_DE_RUTA_REATRACCION_20261106.md): aviso de privacidad antes de recoger datos nuevos, una sola publicación por GO, cuentas de prueba fuera de las cifras y cero contornos.
+
+## El problema en una frase
+
+PAZO ya sabe cuándo avisar (consejos de regreso, cuidados, mascota perdida), pero solo 1 de 23 cuentas reales tiene avisos en su teléfono. En un mes, ningún consejo salió como push y nadie volvió por uno.
+
+## Las tres causas posibles (ninguna comprobada)
+
+1. **La persona se queda en el navegador de Instagram o Facebook.** El enlace del correo de confirmación casi siempre se abre fuera de Meta y deja la sesión iniciada ahí. Pero la pantalla «Revisa tu correo», que sigue abierta en Instagram, tiene el botón «Ya confirmé: iniciar sesión»: quien vuelve y lo toca sigue usando PAZO donde los avisos no funcionan.
+2. **Usa iPhone sin PAZO instalado.** En iPhone los avisos solo funcionan abriendo PAZO desde el icono de la pantalla de inicio. Ninguna cuenta real tiene PAZO instalado.
+3. **Está en un navegador normal, pero no ve la oferta o rechaza el permiso.** Las 6 cuentas creadas con Google estaban por fuerza en un navegador normal (Google no deja entrar desde el de Meta) y ninguna activó los avisos.
+
+Hoy no se puede saber cuál pesa más: PAZO no registra si mostró la oferta, qué respondió la persona ni en qué tipo de navegador estaba.
+
+---
+
+## Paso 1 — Medir dónde se pierden los avisos
+
+**Por qué primero:** sin este dato, cualquier arreglo es a ciegas y no sabremos si funcionó.
+
+**Decisión del PO (8-dic-2026):** estos datos se guardan **de forma permanente**, como el resto de los datos de PAZO, y **identificados por cuenta y por mascota**, porque sirven para marketing y para funciones futuras. **No siguen la regla de 14 días** de las mediciones anónimas.
+
+**Qué se guarda por cuenta y mascota, con fecha:**
+- En qué situación estaba el teléfono cuando PAZO quiso ofrecer avisos: navegador de Instagram o Facebook, iPhone sin instalar, navegador sin soporte, permiso ya bloqueado o listo para activar.
+- Qué pasó con la oferta: se mostró, la persona tocó «Sí, avísame» o «Ahora no», el teléfono concedió o negó el permiso, y si la suscripción se guardó o falló.
+- Si se mostró la sugerencia del primer cuidado y qué hizo la persona (ver el paso 5).
+- Si la persona pasó del navegador de Meta a uno normal (ver el paso 2).
+
+Se guardan categorías cerradas, no el texto del navegador, el modelo del teléfono ni la IP: con las categorías basta para decidir, y es menos dato que proteger.
+
+**Cómo:** una tabla privada nueva vinculada a la cuenta y a la mascota, no la medición anónima de #153 (que tiene 14 días y no identifica). Solo Administración puede leerla, y las cuentas de prueba y de Administración quedan fuera de las cifras.
+
+**Lo que exige guardar datos identificados y permanentes:**
+- **Antes de recoger nada,** actualizar el aviso de privacidad en español e inglés para decir qué se guarda, para qué (avisos, marketing y mejora de PAZO), que está vinculado a la cuenta y que se conserva mientras exista la cuenta. Actualizar también el inventario de datos.
+- **Se borra al eliminar la cuenta,** igual que el resto de los datos de PAZO.
+- Solo se usa dentro de PAZO; no se envía a Meta ni a otros terceros. Enviarlo sería otra decisión, con su propio aviso.
+- No es retroactivo: empieza a contar desde que se publique.
+
+**Cómo sabremos que funciona:** Administración muestra el embudo «situación → oferta → permiso → suscripción» y, por cuenta, en qué paso se quedó.
+
+**Decisión del PO pendiente:** aprobar el texto nuevo del aviso de privacidad y el encendido.
+
+## Paso 2 — Sacar a la gente del navegador de Meta sin botones nuevos
+
+**Ataca la causa 1.**
+
+**Decisión del PO (8-dic-2026): no se agrega ningún botón.** La salida debe ir dentro del flujo natural, porque cada acción extra es fricción. PAZO busca la menor fricción posible.
+
+Propuesta, dentro de los toques que la persona ya hace:
+
+1. **El primer toque ya existente lleva al navegador normal.** Dentro de Instagram o Facebook, el botón que la persona ya toca para empezar («Comenzar» o «Crear cuenta») abre PAZO en Chrome (Android) o Safari (iPhone) y sigue ahí, en el mismo punto. El código de la campaña viaja en el enlace para no perder el origen del anuncio. Si el teléfono no lo permite, el registro sigue donde está, como hoy, sin errores. Así también funciona «Continuar con Google», que dentro de Meta falla.
+2. **El correo de confirmación es la salida de respaldo.** Si la persona sigue dentro de Meta al registrarse, la pantalla «Revisa tu correo» solo le pide abrir el enlace del correo, que inicia la sesión en un navegador normal. Dentro de Meta se **quita** «Ya confirmé: iniciar sesión», que es lo que devuelve a la persona al navegador donde los avisos no funcionan. Es una acción menos, no una más.
+3. **Fuera de Meta, nada cambia.**
+
+**Hay que verificarlo en teléfonos físicos antes de publicar,** porque el comportamiento depende de cada app y versión: Instagram y Facebook en Android y en iPhone.
+
+### Si Meta no deja abrir el navegador
+
+Pedido del PO (8-dic-2026): resolver el caso en que Instagram o Facebook bloqueen la salida automática, también sin botones nuevos. Se plantea en capas: si una falla, la siguiente recoge a la persona. Ninguna capa añade un toque para quien no la necesita.
+
+**Capa 1 — Intento automático en el primer toque.** Como arriba. PAZO comprueba si el cambio ocurrió: si a los pocos instantes la página sigue visible dentro de Meta, da el intento por fallido y continúa el registro ahí mismo, sin mensajes de error. El intento no se repite en cada toque.
+
+**Capa 2 — El correo de confirmación saca a la persona.** Quien se registra con correo tiene que abrir el enlace de confirmación sí o sí. Ese enlace lo abre la app de correo (Gmail, Mail, Outlook), no Instagram ni Facebook, e inicia la sesión ahí. Para que la persona siga en ese navegador y no vuelva a Meta:
+- Dentro de Meta, «Revisa tu correo» dice: «Abre el enlace del correo: PAZO se abrirá con tu cuenta lista para agregar a tu mascota». Hoy dice «Confirma tu correo y después inicia sesión», que invita a volver.
+- Dentro de Meta se quita «Ya confirmé: iniciar sesión». Quien confirme desde otro dispositivo, como una computadora, puede seguir entrando desde la pantalla normal de inicio de sesión.
+- La oferta de avisos, el primer cuidado y la tarjeta de instalar ya ocurren después de la primera mascota, así que suceden en el navegador normal.
+
+Falta comprobar en teléfonos físicos qué navegador usa cada app de correo. En Gmail para Android suele ser una pestaña de Chrome; en iPhone puede ser Safari o el navegador interno de Gmail. Se mide en el paso 1.
+
+**Capa 3 — Quedarse fuera de Meta para siempre: instalar PAZO.** Si la persona solo «visita» PAZO en Chrome o Safari, la próxima vez que vea un anuncio volverá a entrar por Meta. Por eso, la primera vez que esté en un navegador normal, la tarjeta de instalar (que ya existe) es la que la ancla: a partir de ahí abre PAZO desde el icono, donde los avisos funcionan. En iPhone coincide con el paso 3.
+
+**Capa 4 — Lo que queda: cuentas que ya usan PAZO dentro de Meta.** Son quienes ya entraron con contraseña dentro de Instagram o Facebook. Hoy en ese caso PAZO solo muestra un aviso corto donde se ofrecen los avisos.
+- No se añade ningún botón. Solo en los momentos en que los avisos importan (primera mascota, cuidado, mascota perdida), el texto explica cómo usar el menú propio de Instagram o Facebook: «Toca ··· arriba y elige Abrir en el navegador». Es el control de Meta, no un botón de PAZO, y solo aparece para quien está dentro de Meta.
+- No se muestra en ningún otro momento, para no insistir.
+
+**Capas descartadas por fricción:** obligar a entrar con un enlace por correo dentro de Meta (más pasos que la contraseña) y bloquear el uso de PAZO dentro de Meta (nadie llegaría a registrarse).
+
+**Cómo se decide qué capas quedan:** la medición del paso 1 dice en qué capa sale cada cuenta. Si la capa 1 funciona en una combinación de app y teléfono, se queda; si no, se apaga ahí y quedan las capas 2 a 4.
+
+**Cómo sabremos que funciona:** en la medición del paso 1, baja la proporción de cuentas cuya oferta de avisos ocurre dentro de Meta, y aparecen cuentas que pasaron de Meta a un navegador normal.
+
+## Paso 3 — iPhone: instalar primero, avisos después
+
+**Ataca la causa 2.**
+
+- Hoy, en iPhone, la invitación a instalar PAZO aparece después de la primera mascota y del primer cuidado. Para quien usa iPhone, la explicación de instalar iría junto a la oferta de avisos, con los pasos con dibujos (Compartir → Añadir a pantalla de inicio).
+- Al abrir PAZO desde el icono por primera vez, ofrecer los avisos en ese mismo momento con un toque.
+
+**Verificar en un iPhone real:** instalar, abrir desde el icono y recibir un aviso. Hoy está sin probar.
+
+**Cómo sabremos que funciona:** aumentan las instalaciones detectadas y las suscripciones desde iPhone.
+
+## Paso 4 — Volver a ofrecer los avisos en el momento correcto
+
+**Ataca la causa 3.** Este paso se ajusta según los datos del paso 1.
+
+- Si la persona empezó en el navegador de Meta y después abre PAZO en uno normal, debe ver la oferta ahí, aunque haya dicho «Ahora no» en otro teléfono o navegador.
+- Si el problema es que dicen «Ahora no», mejorar el texto y el momento, sin insistir más de lo ya acordado.
+- Si el teléfono niega el permiso, explicar cómo activarlo desde los ajustes.
+
+**Cómo sabremos que funciona:** sube la proporción de «listo para activar → suscripción creada».
+
+## Paso 5 — Entender por qué nadie crea cuidados
+
+Hay 12 mascotas y 0 cuidados, aunque la sugerencia del primer cuidado está publicada. Sin cuidados no hay recordatorios, y sin recordatorios no hay razón para volver.
+
+- Con la medición del paso 1, ver si la sugerencia se muestra y si la gente la omite.
+- Después decidir: simplificarla (por ejemplo, un solo toque con una fecha propuesta) o mostrarla en otro momento.
+
+## Paso 6 — Lo que espera a que lleguen los avisos
+
+Hasta que más cuentas tengan avisos, no se encienden:
+- La fase de 14 días de los consejos de regreso.
+- La [bienvenida entre mascotas](MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md).
+
+**Umbral propuesto para retomarlas:** que al menos la mitad de las cuentas nuevas de un mes activen los avisos, o 10 cuentas reales con avisos, lo que llegue primero. El PO decide el número.
+
+---
+
+## Orden y ritmo recomendados
+
+1. **Paso 1 solo**, publicado lo antes posible. Al ritmo actual (unas 14 cuentas nuevas al mes), el primer dato útil tarda semanas.
+2. **Pasos 2 y 3** se preparan mientras se acumulan datos y se publican juntos. Son los arreglos más probables.
+3. **Pasos 4 y 5** se ajustan con lo que diga la medición.
+4. **Paso 6** cuando se cumpla el umbral.
+
+## Registro
+
+| Fecha | Qué pasó |
+|---|---|
+| 2026-12-08 | Hoja creada a pedido del PO. Propuesta sin GO y sin código. |
+| 2026-12-08 | El PO decidió: medición del paso 1 permanente e identificada por cuenta y mascota (no 14 días), y salida del navegador de Meta sin botones nuevos. De acuerdo con el resto. |
+| 2026-12-08 | El PO pidió resolver el caso en que Meta no deje abrir el navegador. Plan por capas en el paso 2, sin botones nuevos. Aún sin GO para unir a `main` ni empezar el paso 1. |
