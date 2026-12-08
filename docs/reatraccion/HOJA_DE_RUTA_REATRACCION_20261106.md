@@ -9,6 +9,8 @@ Quién programa: Claude, por autorización del PO del 3-nov-2026 (registrada en 
 
 [Subhoja de regreso, perfil compartido e instalación de PAZO](SUBHOJA_REGRESO_PERFIL_PWA.md). Incluye avisos según el avance, el enlace al perfil social, la tarjeta para instalar PAZO y la medición en Administración.
 
+**Mejora nueva, PENDIENTE · EN DESARROLLO (diseño, sin código): [Bienvenida entre mascotas](MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md).** Registrada el 8-dic-2026; contiene la idea del PO y la sugerencia aprobada tal cual. No programar sin GO.
+
 ## Cómo retomar
 
 1. Leer esta hoja completa y el registro local `continuidad/ESTADO.md` (fuera del repositorio, en la computadora del PO).
@@ -158,3 +160,4 @@ Revisar después de siete días: `pazo_admin_return_tip_summary` (consejos dentr
 | 2026-11-08 | 4, 4b, 5 | [PR #219](https://github.com/DigitalAppcorp/pazo-app/pull/219) integra los puntos pendientes. Verificación local con Chrome y PostgreSQL. Revisar CI y prueba física antes de publicar el paquete. |
 | 2026-11-08 | 4, 4b, 5 y subhoja | PUBLICADO: #219 → `main` `9429560b`, tres migraciones, worker v6, Vercel `dpl_9M9fFRMkqbcGV56fZtPbaV3ZYvES` y puertas encendidas a las 15:16 UTC. Ver «Cierre de la hoja». |
 | 2026-11-08 | 4, 4b, 5 y subhoja | #219 `417e3a93` con 15/15 workflows. El PO aprobó la tarjeta y confirmó ambos destinos de avisos y la instalación desde el teléfono. La cuenta instalada contó una vez tras dos aperturas. Se comprobó continuidad de campaña entre dos perfiles Chrome contra PostgreSQL aislado. Pendiente GO explícito para publicar el paquete y activar sus tres puertas. |
+| 2026-12-08 | Mejora nueva | [Bienvenida entre mascotas](MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md) registrada como pendiente y en desarrollo (diseño). Sin código. |

@@ -2,6 +2,8 @@
 
 Antes de tocar registro, avisos push, cuidados o el panel de Usuarios/Mascotas, leer [docs/reatraccion/HOJA_DE_RUTA_REATRACCION_20261106.md](docs/reatraccion/HOJA_DE_RUTA_REATRACCION_20261106.md). El PO pidió resolverla **punto por punto**, en orden; cada punto se publica una sola vez con su GO. Los puntos 4 y 5 tienen decisiones de privacidad pendientes del PO: no mostrar el origen más allá de 14 días ni datos privados de mascotas a Administración sin cambiar antes el aviso.
 
+**Mejora pendiente y en desarrollo (8-dic-2026): bienvenida entre mascotas.** Antes de programarla, leer [docs/reatraccion/MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md](docs/reatraccion/MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md): idea del PO y sugerencia aprobada tal cual. Solo diseño; sin GO no hay código ni publicación.
+
 ---
 ## Producción vigente — avisos push (1-nov-2026 hora local; 2-nov UTC)
 
