@@ -2,7 +2,7 @@
 
 Fecha: 8 de diciembre de 2026. Pedida por el PO tras la [revisión de resultados del 8-dic-2026](HOJA_DE_RUTA_REATRACCION_20261106.md#revisión-de-resultados--8-dic-2026).
 
-**Estado: PROPUESTA. Nada está programado ni publicado.** Cada punto necesita el GO del PO. Rigen las reglas de la [hoja de reatracción](HOJA_DE_RUTA_REATRACCION_20261106.md): aviso de privacidad antes de recoger datos nuevos, una sola publicación por GO, cuentas de prueba fuera de las cifras y cero contornos.
+**Estado: PROPUESTA APROBADA EN DIRECCIÓN POR EL PO (8-dic-2026), con las decisiones de los pasos 1 y 2. Nada está programado ni publicado.** Cada punto necesita el GO del PO. Rigen las reglas de la [hoja de reatracción](HOJA_DE_RUTA_REATRACCION_20261106.md): aviso de privacidad antes de recoger datos nuevos, una sola publicación por GO, cuentas de prueba fuera de las cifras y cero contornos.
 
 ## El problema en una frase
 
@@ -22,30 +22,43 @@ Hoy no se puede saber cuál pesa más: PAZO no registra si mostró la oferta, qu
 
 **Por qué primero:** sin este dato, cualquier arreglo es a ciegas y no sabremos si funcionó.
 
-**Qué se mide (contadores diarios, sin saber quién es cada persona):**
+**Decisión del PO (8-dic-2026):** estos datos se guardan **de forma permanente**, como el resto de los datos de PAZO, y **identificados por cuenta y por mascota**, porque sirven para marketing y para funciones futuras. **No siguen la regla de 14 días** de las mediciones anónimas.
+
+**Qué se guarda por cuenta y mascota, con fecha:**
 - En qué situación estaba el teléfono cuando PAZO quiso ofrecer avisos: navegador de Instagram o Facebook, iPhone sin instalar, navegador sin soporte, permiso ya bloqueado o listo para activar.
 - Qué pasó con la oferta: se mostró, la persona tocó «Sí, avísame» o «Ahora no», el teléfono concedió o negó el permiso, y si la suscripción se guardó o falló.
 - Si se mostró la sugerencia del primer cuidado y qué hizo la persona (ver el paso 5).
+- Si la persona pasó del navegador de Meta a uno normal (ver el paso 2).
 
-**Cómo:** ampliar la medición de tareas que ya existe y ya está publicada (#153). Cada tarea sigue el mismo patrón de exposición, intento, éxito y fallo, con 14 días de retención y sin identificadores, y respeta GPC y la retirada de la medición. No se guarda el navegador exacto, el modelo del teléfono ni la IP: solo las categorías cerradas de arriba.
+Se guardan categorías cerradas, no el texto del navegador, el modelo del teléfono ni la IP: con las categorías basta para decidir, y es menos dato que proteger.
 
-**Antes de encenderlo:** actualizar el aviso de privacidad en español e inglés y el inventario de datos. Necesita el GO del PO.
+**Cómo:** una tabla privada nueva vinculada a la cuenta y a la mascota, no la medición anónima de #153 (que tiene 14 días y no identifica). Solo Administración puede leerla, y las cuentas de prueba y de Administración quedan fuera de las cifras.
 
-**Cómo sabremos que funciona:** Administración muestra el embudo «situación → oferta → permiso → suscripción», con cifras reales a medida que llegan cuentas nuevas.
+**Lo que exige guardar datos identificados y permanentes:**
+- **Antes de recoger nada,** actualizar el aviso de privacidad en español e inglés para decir qué se guarda, para qué (avisos, marketing y mejora de PAZO), que está vinculado a la cuenta y que se conserva mientras exista la cuenta. Actualizar también el inventario de datos.
+- **Se borra al eliminar la cuenta,** igual que el resto de los datos de PAZO.
+- Solo se usa dentro de PAZO; no se envía a Meta ni a otros terceros. Enviarlo sería otra decisión, con su propio aviso.
+- No es retroactivo: empieza a contar desde que se publique.
 
-**Decisión del PO:** aprobar el cambio del aviso de privacidad y el encendido.
+**Cómo sabremos que funciona:** Administración muestra el embudo «situación → oferta → permiso → suscripción» y, por cuenta, en qué paso se quedó.
 
-## Paso 2 — No dejar a nadie atrapado en el navegador de Meta
+**Decisión del PO pendiente:** aprobar el texto nuevo del aviso de privacidad y el encendido.
+
+## Paso 2 — Sacar a la gente del navegador de Meta sin botones nuevos
 
 **Ataca la causa 1.**
 
-- Dentro de Instagram o Facebook, la pantalla «Revisa tu correo» dirá: «Abre el enlace del correo: PAZO seguirá ahí, en tu navegador». El botón «Ya confirmé: iniciar sesión» pasa a segundo plano, pero no desaparece.
-- Si la persona ya usa PAZO dentro de Instagram o Facebook, verá una tarjeta clara «Abre PAZO en Chrome o Safari para recibir avisos», con un botón que lo intente abrir directamente en Android y la opción «Copiar enlace». En iPhone, con los pasos del menú para abrirlo en Safari.
-- Hoy ya existe un aviso corto («Aquí no llegan avisos. Ábrelo en Safari o Chrome.»), pero solo aparece donde se ofrecen los avisos. Se reutiliza ese aviso.
+**Decisión del PO (8-dic-2026): no se agrega ningún botón.** La salida debe ir dentro del flujo natural, porque cada acción extra es fricción. PAZO busca la menor fricción posible.
 
-**Verificar en teléfono físico:** que el botón de Android abre Chrome desde Instagram y desde Facebook. No se da por bueno sin verlo.
+Propuesta, dentro de los toques que la persona ya hace:
 
-**Cómo sabremos que funciona:** en la medición del paso 1, baja la proporción de ofertas en el navegador de Meta y sube la de navegadores normales.
+1. **El primer toque ya existente lleva al navegador normal.** Dentro de Instagram o Facebook, el botón que la persona ya toca para empezar («Comenzar» o «Crear cuenta») abre PAZO en Chrome (Android) o Safari (iPhone) y sigue ahí, en el mismo punto. El código de la campaña viaja en el enlace para no perder el origen del anuncio. Si el teléfono no lo permite, el registro sigue donde está, como hoy, sin errores. Así también funciona «Continuar con Google», que dentro de Meta falla.
+2. **El correo de confirmación es la salida de respaldo.** Si la persona sigue dentro de Meta al registrarse, la pantalla «Revisa tu correo» solo le pide abrir el enlace del correo, que inicia la sesión en un navegador normal. Dentro de Meta se **quita** «Ya confirmé: iniciar sesión», que es lo que devuelve a la persona al navegador donde los avisos no funcionan. Es una acción menos, no una más.
+3. **Fuera de Meta, nada cambia.**
+
+**Hay que verificarlo en teléfonos físicos antes de publicar,** porque el comportamiento depende de cada app y versión: Instagram y Facebook en Android y en iPhone. Si en alguna combinación no se puede abrir el navegador sin un toque extra, se queda solo con la salida del correo, y se le informa al PO.
+
+**Cómo sabremos que funciona:** en la medición del paso 1, baja la proporción de cuentas cuya oferta de avisos ocurre dentro de Meta, y aparecen cuentas que pasaron de Meta a un navegador normal.
 
 ## Paso 3 — iPhone: instalar primero, avisos después
 
@@ -88,7 +101,7 @@ Hasta que más cuentas tengan avisos, no se encienden:
 ## Orden y ritmo recomendados
 
 1. **Paso 1 solo**, publicado lo antes posible. Al ritmo actual (unas 14 cuentas nuevas al mes), el primer dato útil tarda semanas.
-2. **Pasos 2 y 3** se preparan mientras se acumulan datos y se publican juntos. Son los más probables y no recogen datos nuevos.
+2. **Pasos 2 y 3** se preparan mientras se acumulan datos y se publican juntos. Son los arreglos más probables.
 3. **Pasos 4 y 5** se ajustan con lo que diga la medición.
 4. **Paso 6** cuando se cumpla el umbral.
 
@@ -97,3 +110,4 @@ Hasta que más cuentas tengan avisos, no se encienden:
 | Fecha | Qué pasó |
 |---|---|
 | 2026-12-08 | Hoja creada a pedido del PO. Propuesta sin GO y sin código. |
+| 2026-12-08 | El PO decidió: medición del paso 1 permanente e identificada por cuenta y mascota (no 14 días), y salida del navegador de Meta sin botones nuevos. De acuerdo con el resto. |
