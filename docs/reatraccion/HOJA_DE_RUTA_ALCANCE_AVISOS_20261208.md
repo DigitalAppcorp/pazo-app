@@ -151,10 +151,9 @@ Pedido del PO (11-dic-2026): «quiero que le dé a toda la mejora que planee». 
 - **Avisos bloqueados:** en vez de «Actívalos en los ajustes», PAZO dice dónde tocar según el teléfono: iPhone (Ajustes → Notificaciones → PAZO), app instalada en Android (ícono → Información de la app → Notificaciones) o navegador (ícono junto a la dirección → Permisos). Ahora también aparece en agenda, mascota perdida y campana, no solo en la campana.
 - **Medición:** la oferta `home` entra en la tarjeta de Administración como «Oferta de avisos · Tarjeta única».
 
-**No hecho y por qué:**
-- Los «pasos con dibujos» de instalar en iPhone del paso 3: siguen solo en texto. Hacen falta ilustraciones nuevas y una revisión de diseño.
-- Paso 5: depende de los datos del paso 1.
-- Paso 6: espera al umbral.
+**Dibujos de instalar en iPhone (paso 3), hechos el 11-dic-2026 a pedido del PO («que ya esté todo listo»):** `IphoneInstallSteps.tsx` muestra tres pasos dibujados, cada uno con su texto: Compartir, «Añadir a pantalla de inicio» y abrir PAZO desde el ícono. Usa superficies, sin contornos. Aparecen junto a la oferta de avisos en iPhone sin instalar (agenda, mascota perdida y campana) y en «Cómo instalar» de la tarjeta de instalación cuando es Safari en iPhone. Revisados en captura; falta verlos en un iPhone real.
+
+**No hecho y por qué:** el paso 5 depende de los datos del paso 1 y el paso 6 espera al umbral.
 
 **Pruebas:** `test:push` 57/57, PostgreSQL desechable `push-journey-pg17.sql` PASS con los pasos nuevos, `tsc -b`, `vite build`, `test:governance`, `test:closure`, `test:marketing`, `test:first-use`, `test:pwa` y otras suites en verde. El lint no tiene errores nuevos; los de `App.tsx` y `OnboardingView.tsx` ya estaban.
 
