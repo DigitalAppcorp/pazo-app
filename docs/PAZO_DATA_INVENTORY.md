@@ -15,6 +15,17 @@ Orden del PO del 8-nov-2026. No se recoge ningún dato nuevo de las personas; so
 
 La ruta `/mascota/{id}` muestra a los rastreadores nombre, descripción y foto del perfil que el invitado ya puede ver, junto con la marca PAZO. Lee solo `name`, `bio` y `photo_url` con la clave pública y las reglas de invitado. Las fotos se limitan a los avatares públicos de PAZO y su proveedor de imágenes de referencia. Los perfiles retirados o inexistentes no entregan una tarjeta de mascota. La plataforma donde se comparte puede guardar su propia copia de la tarjeta.
 
+## Dónde se pierden los avisos — candidato apagado (11-dic-2026)
+
+Paso 1 de la [hoja de avisos](reatraccion/HOJA_DE_RUTA_ALCANCE_AVISOS_20261208.md). Texto del aviso ES/EN «Cómo llegan los avisos a tu teléfono» aprobado por el PO el 11-dic-2026.
+
+- **Qué:** por cuenta, y por mascota cuando corresponde, fecha primera y última y número de veces de estos resultados, todos de lista cerrada: tipo de navegador al registrarse con correo (`in_app_browser`, `ios_needs_install`, `unsupported`, `denied`, `available`); respuesta al permiso pedido al crear la cuenta; estado de los avisos en el dispositivo con la sesión iniciada; oferta de avisos en agenda, mascota perdida o campana (mostrada, tocada, activada, descartada, fallida); sugerencia del primer cuidado (mostrada, empezada, descartada). Tabla `push_journey_private.steps`.
+- **Qué no:** agente de usuario, nombre o versión del navegador, modelo del teléfono, IP, texto escrito ni identificador del dispositivo. La categoría del alta viaja en los metadatos de Auth y se retira en el mismo instante; la respuesta al permiso del alta espera como máximo 7 días en `localStorage` del dispositivo hasta iniciar sesión.
+- **Conservación (decisión del PO del 8-dic-2026):** permanente mientras exista la cuenta; `ON DELETE CASCADE` al borrar la cuenta, y la mascota queda en `NULL` al borrarla. Sin ventana de 14 días.
+- **Control:** no se recoge con GPC, con la exclusión local de medición ni tras retirar la medición (`marketing_private.behavior_suppression`); retirar borra lo ya guardado.
+- **Acceso:** sin acceso directo de clientes; solo RPC con `auth.uid()` para escribir y RPC de Administración para leer totales y el estado por cuenta. QA y Administración fuera de las cifras. No se envía a Meta ni a terceros.
+- **Estado:** puerta SQL `push_journey_private.collection_gate` y flag `VITE_PAZO_PUSH_JOURNEY_ENABLED` apagados. Se encienden solo con el GO de publicación del PO, después de publicar el aviso.
+
 ## Continuidad de campañas y consejos de PAZO — candidatos apagados (8-nov-2026)
 
 - En el alta por correo, el candidato acepta un código de anuncio de lista cerrada y la hora de la primera visita. Retira el dato transitorio de los metadatos de Auth y lo guarda en privado ligado al UUID pendiente. Caduca a las 72 horas desde la visita y se limpia cada cinco minutos. Al confirmar se mueve al sistema de atribución existente, con su plazo vigente de 14 días. Administración ve solo el código de campaña en la página de Usuarios; al vencer deja de mostrarse. No se incorpora correo, URL ni identificadores externos. Ambas puertas de captura comienzan apagadas.

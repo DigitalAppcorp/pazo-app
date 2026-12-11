@@ -10,6 +10,7 @@ import {
   type PushPreferences,
 } from './pushService'
 import type { PushEnvironment } from './pushSupport'
+import { recordPushJourney, type JourneyOfferContext } from './pushJourney'
 
 interface PushControlProps {
   lang: 'es' | 'en'
@@ -17,6 +18,10 @@ interface PushControlProps {
   variant: 'panel' | 'offer'
   /** offer only: why this screen needs alerts, said plainly, for someone who said "not now". */
   reason?: string
+  /** Where the offer appears, for the alerts measurement. */
+  journey?: JourneyOfferContext
+  /** The pet the screen is about, when there is one. */
+  petId?: string
 }
 
 const Bell = () => (
@@ -35,7 +40,7 @@ const Notice = ({ title, text }: { title: string; text: string }) => (
   </div>
 )
 
-export const PushControl = ({ lang, variant, reason }: PushControlProps) => {
+export const PushControl = ({ lang, variant, reason, journey, petId }: PushControlProps) => {
   const es = lang === 'es'
   const [environment, setEnvironment] = useState<PushEnvironment>(() => readPushEnvironment())
   const [active, setActive] = useState<boolean | null>(null)
@@ -61,6 +66,11 @@ export const PushControl = ({ lang, variant, reason }: PushControlProps) => {
     void fetchPushPreferences().then((value) => { if (alive) setPreferences(value) }).catch(() => undefined)
     return () => { alive = false }
   }, [active, variant])
+
+  const offerVisible = active === false && enabled && environment === 'available'
+  useEffect(() => {
+    if (offerVisible && journey) recordPushJourney({ step: 'offer', context: journey, outcome: 'shown', petId })
+  }, [offerVisible, journey, petId])
 
   const tipsLabel = es ? 'Consejos de PAZO' : 'PAZO tips'
   const toggleTips = () => {
@@ -101,7 +111,10 @@ export const PushControl = ({ lang, variant, reason }: PushControlProps) => {
     setBusy(true)
     setFailed(false)
     // Runs inside the tap: iOS only shows the permission prompt in response to one.
-    const result = await enablePush(lang)
+    const pending = enablePush(lang)
+    if (journey) recordPushJourney({ step: 'offer', context: journey, outcome: 'tapped', petId })
+    const result = await pending
+    if (journey) recordPushJourney({ step: 'offer', context: journey, outcome: result, petId })
     setBusy(false)
     setEnvironment(readPushEnvironment())
     if (result === 'active') setActive(true)

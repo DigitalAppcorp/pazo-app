@@ -7,7 +7,8 @@ import {
 } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '../services/supabaseClient'
-import { releasePushForSignOut } from '../features/push/pushService'
+import { readPushEnvironment, releasePushForSignOut } from '../features/push/pushService'
+import { pushJourneySignupData, resetPushJourney } from '../features/push/pushJourney'
 import { autoExcludeTestAccountBrowser } from '../features/marketing/autoAnalyticsExclusion'
 import { ensureOwnAccountProfile } from '../features/auth/ensureOwnAccountProfile'
 import { classifySignUpResult, type SignUpOutcome } from '../features/auth/signupFlow'
@@ -232,8 +233,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [user?.id, profileRetry, adultAttestationPending])
 
   const signUp = async (email: string, password: string): Promise<SignUpOutcome> => {
-    const campaign = pendingMarketingSignupData()
-    const { data, error } = await supabase.auth.signUp({ email, password, ...(campaign ? { options: { data: campaign } } : {}) })
+    const metadata = { ...pendingMarketingSignupData(), ...pushJourneySignupData(readPushEnvironment()) }
+    const { data, error } = await supabase.auth.signUp({ email, password, ...(Object.keys(metadata).length ? { options: { data: metadata } } : {}) })
     const outcome = classifySignUpResult(error, data?.session)
 
     if (error) {
@@ -352,6 +353,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const signOut = async () => {
+    resetPushJourney()
     await releasePushForSignOut()
     await supabase.auth.signOut()
     setObservabilityUser(null)

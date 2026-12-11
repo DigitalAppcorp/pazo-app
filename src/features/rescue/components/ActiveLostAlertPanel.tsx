@@ -57,7 +57,7 @@ export const ActiveLostAlertPanel = (props: Props) => {
         </div>
       </div>
 
-      <PushControl lang={lang} variant="offer" reason={es
+      <PushControl lang={lang} variant="offer" journey="lost_alert" petId={pet.id} reason={es
         ? `Activa las notificaciones para que te avisemos en cuanto alguien vea a ${pet.name}.`
         : `Turn on notifications so we can tell you as soon as someone spots ${pet.name}.`} />
 

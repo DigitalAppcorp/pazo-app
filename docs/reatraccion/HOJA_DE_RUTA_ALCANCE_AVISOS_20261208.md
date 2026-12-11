@@ -44,7 +44,21 @@ Se guardan categorías cerradas, no el texto del navegador, el modelo del teléf
 
 **Decisión del PO pendiente:** aprobar el texto nuevo del aviso de privacidad y el encendido.
 
-### Borrador del aviso de privacidad (11-dic-2026, pendiente de aprobación del PO)
+### Estado del paso 1 (11-dic-2026): candidato programado en rama, sin publicar
+
+**Aviso aprobado por el PO el 11-dic-2026**, palabra por palabra: «Apruebo el texto del aviso "Cómo llegan los avisos a tu teléfono" y respetar el interruptor de medición y GPC».
+
+Programado en la rama `claude/pazo-welcome-messages-uay39x`. Todo empieza **apagado**: puerta SQL `push_journey_private.collection_gate` y flag `VITE_PAZO_PUSH_JOURNEY_ENABLED`.
+
+- **Base de datos:** migración `20261211120000_pazo_push_journey.sql`. Tabla privada `push_journey_private.steps`, una fila por cuenta y resultado, con primera y última fecha y número de veces. Lista cerrada de pasos. Se borra con la cuenta y al retirar la medición. El paso del alta llega por los metadatos de Auth y se retira al momento. Administración lee totales (`pazo_admin_push_journey_summary`) y el estado por cuenta, añadido a la proyección de Usuarios.
+- **App:** `src/features/push/pushJourney.ts` y `pushJourneyCore.ts`. Registra la categoría del navegador al registrarse con correo, la respuesta al permiso del alta, el estado de los avisos en cada dispositivo con la sesión iniciada, la oferta en agenda, mascota perdida y campana, y la sugerencia del primer cuidado. No envía nada con GPC, con la exclusión de medición ni con el flag apagado.
+- **Administración:** tarjeta «¿Dónde se pierden los avisos?» en Resumen y línea «Avisos · …» en cada cuenta de Usuarios.
+- **Aviso:** sección ES/EN añadida a `legalCopy.ts` con el texto aprobado. La frase «Vigente desde…» se añade con la fecha real al publicar. Inventario de datos actualizado.
+- **Pruebas:** PostgreSQL desechable con cuentas sintéticas (`supabase/tests/push-journey-pg17.sql`, añadida al workflow `first-utility`): puerta apagada, privilegios, metadatos retirados, categorías cerradas, mascota ajena, cuentas sin confirmar o anónimas, QA fuera de cifras, retirada y borrado. Pruebas unitarias en `pushJourney.test.mjs`. `tsc`, `vite build` y `test:governance` en verde.
+
+**Para publicar (necesita el GO del PO):** instalar la migración una sola vez con `apply_migration`, sin `db push`; publicar la app con el aviso fechado; encender la puerta SQL y el flag. Después, observar en un teléfono real que aparece la fila del dispositivo.
+
+### Borrador del aviso de privacidad (11-dic-2026, aprobado tal cual)
 
 Nueva sección del aviso, en español e inglés. La fecha se pone al publicar.
 
@@ -153,3 +167,4 @@ Hasta que más cuentas tengan avisos, no se encienden:
 | 2026-12-08 | El PO decidió: medición del paso 1 permanente e identificada por cuenta y mascota (no 14 días), y salida del navegador de Meta sin botones nuevos. De acuerdo con el resto. |
 | 2026-12-08 | El PO pidió resolver el caso en que Meta no deje abrir el navegador. Plan por capas en el paso 2, sin botones nuevos. Aún sin GO para unir a `main` ni empezar el paso 1. |
 | 2026-12-11 | El PO ordenó empezar el plan. Paso 1: borrador del aviso de privacidad ES/EN para su aprobación. Sin código ni recogida hasta aprobarlo. |
+| 2026-12-11 | El PO aprobó el aviso y el respeto del control de medición y GPC. Paso 1 programado y probado en rama, apagado y sin publicar. Falta el GO de publicación. |

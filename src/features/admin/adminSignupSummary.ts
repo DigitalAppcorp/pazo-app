@@ -4,6 +4,7 @@ export type SignupMethod = 'email' | 'google' | 'other'
 
 interface SignupAccount {
  method:SignupMethod; email_sent:boolean; confirmed:boolean; signed_in:boolean; ad_campaign?:string|null
+ push_state?:{signup:string|null; device:string|null}|null
 }
 
 export interface AdminSignupSummary {

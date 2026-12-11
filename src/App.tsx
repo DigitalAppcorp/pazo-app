@@ -2804,7 +2804,7 @@ function PazoMain() {
                 onCare={()=>{setFirstUseHint(null);openAccountAction(()=>setIsCareOpen(true))}}/>
             )}
 
-            {showFirstCare && <FirstCarePrompt petName={currentPet.name} lang={lang}
+            {showFirstCare && <FirstCarePrompt petId={currentPet.id} petName={currentPet.name} lang={lang}
               onDismiss={() => setFirstCareHint(null)}
               onStart={() => openAccountAction(() => {
                 setFirstCareHint(null)

@@ -1,6 +1,7 @@
 import { supabase } from '../../services/supabaseClient'
 import { isPazoStandalone } from '../pwa/installPromptBridge'
 import { bytesToUrlBase64, detectPushEnvironment, urlBase64ToBytes, type PushEnvironment } from './pushSupport'
+import { journeyDevice, pushJourneyEnabled, recordPushJourney, rememberSignupPermission, takeSignupPermission } from './pushJourney'
 
 export interface PushPreferences {
   sightings: boolean
@@ -97,7 +98,7 @@ export function requestSignupPushPermission(): Promise<void> | undefined {
   signupPermissionRequested = true
   try {
     signupPermissionPending = Notification.requestPermission()
-      .then(() => undefined, () => undefined)
+      .then((permission) => { rememberSignupPermission(permission) }, () => undefined)
       .finally(() => { signupPermissionPending = undefined })
     return signupPermissionPending
   } catch {
@@ -160,6 +161,34 @@ async function releaseDevice() {
  * browser dropped) is created again without asking, unless alerts were turned off here.
  */
 export async function syncPush(lang: 'es' | 'en', isCurrent = () => true) {
+  try {
+    await syncDevice(lang, isCurrent)
+  } finally {
+    if (isCurrent()) await recordDeviceJourney()
+  }
+}
+
+/** Where this device stands with alerts once the account is signed in (step 1 of the alerts roadmap). */
+async function recordDeviceJourney() {
+  if (!pushJourneyEnabled()) return
+  let subscribed = false
+  try {
+    if (browserHasPush()) {
+      const worker = await navigator.serviceWorker.getRegistration('/')
+      subscribed = Boolean(worker && await worker.pushManager.getSubscription())
+    }
+  } catch { /* Unknown counts as not subscribed. */ }
+  recordPushJourney({ step: 'device', context: '', outcome: journeyDevice({
+    environment: readPushEnvironment(),
+    permission: 'Notification' in window ? Notification.permission : null,
+    subscribed,
+    turnedOffHere: turnedOffHere(),
+  }) })
+  const signupAnswer = takeSignupPermission()
+  if (signupAnswer) recordPushJourney({ step: 'signup_permission', context: '', outcome: signupAnswer })
+}
+
+async function syncDevice(lang: 'es' | 'en', isCurrent: () => boolean) {
   const version = deviceVersion
   const canSync = () => version === deviceVersion && isCurrent() && !turnedOffHere() && Notification.permission === 'granted'
   try {
