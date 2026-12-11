@@ -1,7 +1,7 @@
 import { supabase } from '../../services/supabaseClient'
 import { isPazoStandalone } from '../pwa/installPromptBridge'
 import { bytesToUrlBase64, detectPushEnvironment, urlBase64ToBytes, type PushEnvironment } from './pushSupport'
-import { journeyDevice, pushJourneyEnabled, recordPushJourney, rememberSignupPermission, takeSignupPermission } from './pushJourney'
+import { journeyDevice, pushJourneyEnabled, recordPushJourney, rememberSignupPermission, takeSignupPermission, takeSocialExit } from './pushJourney'
 
 export interface PushPreferences {
   sightings: boolean
@@ -89,6 +89,12 @@ function rememberTurnedOff(off: boolean) {
 
 function turnedOffHere() {
   try { return window.localStorage.getItem(PUSH_OFF_KEY) === '1' } catch { return false }
+}
+
+/** Alerts could be turned on here with one tap: supported, never answered and not turned off on this phone. */
+export function alertsOfferableHere() {
+  return typeof window !== 'undefined' && !turnedOffHere() && readPushEnvironment() === 'available'
+    && Notification.permission === 'default'
 }
 
 /** Call directly from the account signup gesture, before any network awaits. */
@@ -186,6 +192,8 @@ async function recordDeviceJourney() {
   }) })
   const signupAnswer = takeSignupPermission()
   if (signupAnswer) recordPushJourney({ step: 'signup_permission', context: '', outcome: signupAnswer })
+  const socialExit = takeSocialExit()
+  if (socialExit) recordPushJourney({ step: 'social_exit', context: '', outcome: socialExit })
 }
 
 async function syncDevice(lang: 'es' | 'en', isCurrent: () => boolean) {

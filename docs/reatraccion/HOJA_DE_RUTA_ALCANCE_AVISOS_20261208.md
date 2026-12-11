@@ -135,6 +135,33 @@ Falta comprobar en teléfonos físicos qué navegador usa cada app de correo. En
 
 **Cómo sabremos que funciona:** sube la proporción de «listo para activar → suscripción creada».
 
+### Estado de los pasos 2 a 4 (11-dic-2026): candidato programado en rama, sin publicar
+
+Pedido del PO (11-dic-2026): «quiero que le dé a toda la mejora que planee». Programado en la rama `claude/pazo-welcome-messages-uay39x`. **Nada está publicado** y cada parte nueva tiene su propio interruptor, apagado.
+
+**Paso 2 — salir de Meta sin botones nuevos** (`VITE_PAZO_SOCIAL_EXIT_ENABLED`):
+- **Capa 1:** dentro de Instagram, Facebook o una app parecida, los toques que ya existen («Comenzar» y «Ya tengo una cuenta») piden al teléfono abrir la misma dirección en Chrome (Android, `intent://`) o Safari (iPhone, `x-safari-https://`). La dirección conserva el código de campaña y lleva el marcador `pazo_go=signup|login`. En el otro navegador, PAZO abre directo el formulario de registro o el inicio de sesión, retira el marcador de la barra y **no cuenta una segunda visita de campaña**. Si a los 1,4 s la página sigue visible dentro de Meta, el mismo toque sigue ahí sin mensajes; el intento no se repite en esa pestaña. Código: `src/features/push/socialExitCore.ts` y `socialBrowserExit.ts`.
+- **Capa 2:** dentro de Meta, «Revisa tu correo» dice «Abre el enlace del correo: PAZO se abrirá con tu cuenta lista para agregar a tu mascota» y no muestra «Ya confirmé: iniciar sesión». Va con el mismo interruptor. Fuera de Meta, nada cambia.
+- **Capa 3:** sin cambios: la tarjeta de instalar ya existente. En iPhone ahora añade «los avisos solo llegan si abres PAZO desde ese ícono».
+- **Capa 4:** el aviso dentro de Meta dice «Toca ··· arriba a la derecha y elige «Abrir en el navegador»». Solo aparece donde ya aparecía (agenda, mascota perdida, campana). Es solo texto y no tiene interruptor.
+- **Medición:** nuevo paso `social_exit` (`opened` / `stayed`). Lo cubre el texto ya aprobado. Administración lo ve en «Salto automático desde Instagram o Facebook».
+
+**Pasos 3 y 4 — ofrecer los avisos cuando sí pueden llegar** (`VITE_PAZO_ALERTS_HOME_OFFER_ENABLED`):
+- **Tarjeta única de avisos** (`AlertsHomeOffer.tsx`) en la pestaña de la mascota. Aparece cuando los avisos pueden activarse con un toque en ese teléfono: PAZO abierto desde el ícono del iPhone, o Chrome/Safari tras salir de Meta. El permiso nunca respondido, no apagados ahí, el servidor de avisos encendido y ninguna otra tarjeta de primer uso visible. Se recuerda **por teléfono**: un «Ahora no» en otro teléfono no la oculta. Tras responder, no vuelve. Botones: «Activar avisos» y «Ahora no», el mismo patrón que la tarjeta del primer cuidado.
+- **Avisos bloqueados:** en vez de «Actívalos en los ajustes», PAZO dice dónde tocar según el teléfono: iPhone (Ajustes → Notificaciones → PAZO), app instalada en Android (ícono → Información de la app → Notificaciones) o navegador (ícono junto a la dirección → Permisos). Ahora también aparece en agenda, mascota perdida y campana, no solo en la campana.
+- **Medición:** la oferta `home` entra en la tarjeta de Administración como «Oferta de avisos · Tarjeta única».
+
+**No hecho y por qué:**
+- Los «pasos con dibujos» de instalar en iPhone del paso 3: siguen solo en texto. Hacen falta ilustraciones nuevas y una revisión de diseño.
+- Paso 5: depende de los datos del paso 1.
+- Paso 6: espera al umbral.
+
+**Pruebas:** `test:push` 57/57, PostgreSQL desechable `push-journey-pg17.sql` PASS con los pasos nuevos, `tsc -b`, `vite build`, `test:governance`, `test:closure`, `test:marketing`, `test:first-use`, `test:pwa` y otras suites en verde. El lint no tiene errores nuevos; los de `App.tsx` y `OnboardingView.tsx` ya estaban.
+
+**Sin probar, imprescindible antes de encender el paso 2:** el salto en teléfonos reales con Instagram y Facebook, en Android y en iPhone. Hay que ver si Chrome o Safari se abren, si el registro sigue en el punto correcto y si la página de Meta queda intacta cuando el salto falla. `intent://` y `x-safari-https://` dependen de cada app y versión. Si una combinación falla, la capa 1 sigue sola en el sitio, pero la medición `stayed` lo dirá.
+
+**Para publicar (necesita el GO del PO):** primero el paso 1 (migración, aviso fechado, puerta y flag). Después, encender `VITE_PAZO_SOCIAL_EXIT_ENABLED` y `VITE_PAZO_ALERTS_HOME_OFFER_ENABLED`, por separado si se prefiere. Apagar uno no afecta al otro.
+
 ## Paso 5 — Entender por qué nadie crea cuidados
 
 Hay 12 mascotas y 0 cuidados, aunque la sugerencia del primer cuidado está publicada. Sin cuidados no hay recordatorios, y sin recordatorios no hay razón para volver.

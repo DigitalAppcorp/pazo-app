@@ -121,10 +121,16 @@ DO $$ BEGIN
   IF NOT public.pazo_push_journey_record('care_suggestion','first_pet','shown','10000000-0000-0000-0000-000000000002') THEN
     RAISE EXCEPTION 'Own pet refused';
   END IF;
+  IF NOT public.pazo_push_journey_record('social_exit','','opened')
+    OR NOT public.pazo_push_journey_record('offer','home','shown') THEN
+    RAISE EXCEPTION 'Steps 2-3 refused';
+  END IF;
   -- Closed categories, owned pets and required pets only.
   IF public.pazo_push_journey_record('offer','care','opened_settings')
     OR public.pazo_push_journey_record('device','care','prompt')
     OR public.pazo_push_journey_record('offer','feed','shown')
+    OR public.pazo_push_journey_record('social_exit','','tapped')
+    OR public.pazo_push_journey_record('social_exit','home','opened')
     OR public.pazo_push_journey_record('care_suggestion','first_pet','shown')
     OR public.pazo_push_journey_record('care_suggestion','first_pet','started','10000000-0000-0000-0000-000000000003') THEN
     RAISE EXCEPTION 'Invalid step accepted';
@@ -143,7 +149,7 @@ DO $$ BEGIN IF NOT public.pazo_push_journey_record('device','','denied') THEN RA
 RESET ROLE;
 
 DO $$ BEGIN
-  IF (SELECT times FROM push_journey_private.steps WHERE owner_id='00000000-0000-0000-0000-000000000002' AND step='offer') <> 2 THEN
+  IF (SELECT times FROM push_journey_private.steps WHERE owner_id='00000000-0000-0000-0000-000000000002' AND step='offer' AND context='care') <> 2 THEN
     RAISE EXCEPTION 'Repeat not counted on one row';
   END IF;
 END $$;
@@ -156,7 +162,8 @@ BEGIN
   IF summary->>'accounts' <> '2' OR summary->>'left_social_browser' <> '1'
     OR (summary->'device_now'->>'subscribed') IS DISTINCT FROM '1'
     OR summary->'device_now' ? 'denied'
-    OR jsonb_array_length(summary->'steps') <> 4 THEN
+    OR jsonb_array_length(summary->'steps') <> 6
+    OR NOT summary->'steps' @> '[{"step":"social_exit","outcome":"opened","accounts":1},{"step":"offer","context":"home","outcome":"shown","accounts":1}]' THEN
     RAISE EXCEPTION 'Unexpected summary: %', summary;
   END IF;
 END $$;

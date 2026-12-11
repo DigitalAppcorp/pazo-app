@@ -82,6 +82,9 @@ import { PetView } from './components/views/PetView'
 import { SupporterAccountManagement } from './features/supporter/components/SupporterAccountManagement'
 import { isSupporterAccountHash, leaveSupporterAccountRoute, normalizeSupporterPaypalCallback } from './features/supporter/supporterAccountRoute.mjs'
 import { OnboardingView } from './components/views/OnboardingView'
+import { takeSocialExitArrival } from './features/push/socialBrowserExit'
+import { AlertsHomeOffer } from './features/push/AlertsHomeOffer'
+import { useAlertsHomeOffer } from './features/push/alertsHomeOfferState'
 import { isMetaEnabled } from './features/marketing/metaRelease'
 import { isGoogleAuthEnabled } from './features/auth/googleAuth'
 import { GoogleSignInButton } from './features/auth/GoogleSignInButton'
@@ -234,10 +237,14 @@ function PazoMain() {
 
   const [showSplash, setShowSplash] = useState(true)
 
+  // Step 2 of the alerts plan: after the jump out of Instagram/Facebook, continue where the tap was.
+  const [socialArrival] = useState(takeSocialExitArrival)
+  const [alertsOfferClosed, setAlertsOfferClosed] = useState(false)
   useEffect(() => {
     // Code-only gate currently OFF. The welcome flow and analytics remain unchanged.
-    stageMarketingLanding()
-  }, [])
+    // The copy opened after leaving Instagram/Facebook keeps the campaign but is not a second arrival.
+    stageMarketingLanding(undefined, { countHit: !socialArrival })
+  }, [socialArrival])
 
   useEffect(() => {
     // Keep the previously approved 2.5-second splash lifetime.
@@ -251,7 +258,7 @@ function PazoMain() {
   }, [])
 
   const [isDemoUser, setIsDemoUser] = useState(false)
-  const [authMode, setAuthMode] = useState<'onboarding' | 'login'>('onboarding')
+  const [authMode, setAuthMode] = useState<'onboarding' | 'login'>(socialArrival === 'login' ? 'login' : 'onboarding')
   // A failed or cancelled Google return shows its message and retry here.
   useEffect(() => {
     if (!googleAuthFailure) return
@@ -259,8 +266,8 @@ function PazoMain() {
     setAuthMode('login')
     setIsOnboardingActive(false)
   }, [googleAuthFailure])
-  const [isOnboardingActive, setIsOnboardingActive] = useState(true)
-  const [initialOnboardingStep, setInitialOnboardingStep] = useState<'A01' | 'A02' | 'A03' | 'A04'>('A01')
+  const [isOnboardingActive, setIsOnboardingActive] = useState(socialArrival !== 'login')
+  const [initialOnboardingStep, setInitialOnboardingStep] = useState<'A01' | 'A02' | 'A03' | 'A04'>(socialArrival === 'signup' ? 'A02' : 'A01')
   const [firstPetRequest, setFirstPetRequest] = useState<{ ownerId: string; sequence: number } | null>(null)
   const [shareRequest, setShareRequest] = useState<{ ownerId: string; petId: string } | null>(null)
   const [pendingTip, setPendingTip] = useState<'return_no_pet' | 'return_share' | 'return_care' | 'return_home' | null>(null)
@@ -2238,6 +2245,9 @@ function PazoMain() {
     isCareOpen ? careError ? 'error' : isCareLoading ? 'loading' : 'ready'
       : activeTab === 'inicio' ? feedError ? 'error' : isFeedLoading ? 'loading' : 'ready' : 'ready',currentPet?.id||'')
 
+  // Decided before the early returns below; whether it shows is decided with the other notices.
+  const alertsOfferReady = useAlertsHomeOffer(user && !isDemoUser ? user.id : null)
+
   if (publicRescueRoute.token) {
     return (
       <PublicRescueView
@@ -2359,6 +2369,10 @@ function PazoMain() {
   const showFirstInstall = canShowAppNotice && activeTab === 'mascota' && ownPetsReady && canUseAccount
     && isCurrentFirstUse(firstInstallHint, user?.id, currentPet.id) && !firstUseHint
     && (!firstCareHint || (!isCareLoading && !careError && (careItems.length > 0 || careHistory.length > 0)))
+  // Steps 3-4 of the alerts plan: once per phone, when alerts can really arrive here and no other notice shows.
+  const alertsOfferWanted = canShowAppNotice && activeTab === 'mascota' && ownPetsReady && canUseAccount && !isDemoUser
+    && !!user && pets.length > 0 && !firstUseHint && !showFirstCare && !showFirstInstall && !alertsOfferClosed
+  const showAlertsOffer = alertsOfferReady && alertsOfferWanted
 
   return (
     <div className="h-[100dvh] min-h-0 bg-[#EFECE4] text-[#204E4A] flex items-center justify-center p-0 sm:h-auto sm:min-h-screen sm:p-5 selection:bg-[#E1E53F] selection:text-[#204E4A]">
@@ -2813,6 +2827,9 @@ function PazoMain() {
               })} />}
 
             {showFirstInstall && <FirstPetInstallPrompt lang={lang} onDismiss={() => setFirstInstallHint(null)} />}
+
+            {showAlertsOffer && <AlertsHomeOffer petId={currentPet.id} petName={currentPet.name} lang={lang}
+              onClose={() => setAlertsOfferClosed(true)} />}
 
             {(activeTab === 'inicio' || activeTab === 'comunidades' || activeTab === 'mascota') && (
               <div

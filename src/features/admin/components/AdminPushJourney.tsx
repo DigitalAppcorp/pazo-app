@@ -19,7 +19,7 @@ const SIGNUP: Record<string, Label> = {
   in_app_browser: DEVICE.in_app_browser, ios_needs_install: DEVICE.ios_needs_install, unsupported: DEVICE.unsupported,
   denied: DEVICE.denied, available: ['Navegador compatible', 'Compatible browser'],
 }
-const OFFER_CONTEXT: Record<string, Label> = { care: ['Agenda', 'Care'], lost_alert: ['Mascota perdida', 'Lost pet'], bell: ['Campana', 'Bell'] }
+const OFFER_CONTEXT: Record<string, Label> = { care: ['Agenda', 'Care'], lost_alert: ['Mascota perdida', 'Lost pet'], bell: ['Campana', 'Bell'], home: ['Tarjeta única', 'One-time card'] }
 const OFFER_STEPS: readonly (readonly [string, Label])[] = [
   ['shown', ['vista', 'seen']], ['tapped', ['tocada', 'tapped']], ['active', ['activada', 'turned on']],
   ['dismissed', ['sin permiso', 'not allowed']], ['failed', ['falló', 'failed']],
@@ -68,6 +68,13 @@ export function AdminPushJourney({ lang }: { lang: 'es' | 'en' }) {
         <Rows lang={lang} entries={[
           ...Object.entries(SIGNUP).map(([key, label]) => [label, count(state.summary, 'signup', '', key)] as [Label, number]).filter(([, value]) => value > 0),
           [['Salieron de Instagram o Facebook', 'Left Instagram or Facebook'], state.summary.left_social_browser],
+        ]} />
+      </div>
+      <div>
+        <h3 className="text-[13px] font-extrabold text-[#536E64]">{es ? 'Salto automático desde Instagram o Facebook' : 'Automatic jump from Instagram or Facebook'}</h3>
+        <Rows lang={lang} entries={[
+          [['Se abrió Chrome o Safari', 'Chrome or Safari opened'], count(state.summary, 'social_exit', '', 'opened')],
+          [['Se quedó dentro de la app', 'Stayed inside the app'], count(state.summary, 'social_exit', '', 'stayed')],
         ]} />
       </div>
       {Object.entries(OFFER_CONTEXT).map(([context, label]) => <div key={context}>

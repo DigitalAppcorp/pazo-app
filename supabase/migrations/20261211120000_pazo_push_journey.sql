@@ -25,8 +25,10 @@ RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path='' AS $$
     WHEN 'signup_permission' THEN p_context = '' AND p_outcome IN ('granted','denied','dismissed')
     WHEN 'device' THEN p_context = '' AND p_outcome IN ('in_app_browser','ios_needs_install','unsupported','denied',
       'prompt','subscribed','granted_not_subscribed','turned_off')
-    WHEN 'offer' THEN p_context IN ('care','lost_alert','bell') AND p_outcome IN ('shown','tapped','active','dismissed','failed')
+    WHEN 'offer' THEN p_context IN ('care','lost_alert','bell','home') AND p_outcome IN ('shown','tapped','active','dismissed','failed')
     WHEN 'care_suggestion' THEN p_context = 'first_pet' AND p_outcome IN ('shown','started','dismissed')
+    -- Paso 2: el salto automático desde Instagram/Facebook a Chrome o Safari.
+    WHEN 'social_exit' THEN p_context = '' AND p_outcome IN ('opened','stayed')
     ELSE false END;
 $$;
 
@@ -134,7 +136,7 @@ BEGIN
       SELECT DISTINCT ON (owner_id) owner_id, outcome FROM s WHERE step = 'device' ORDER BY owner_id, last_at DESC, outcome
     ), counted AS (
       SELECT step, context, outcome, count(DISTINCT owner_id) AS accounts FROM s
-      WHERE step IN ('signup', 'signup_permission', 'offer', 'care_suggestion') GROUP BY step, context, outcome
+      WHERE step IN ('signup', 'signup_permission', 'offer', 'care_suggestion', 'social_exit') GROUP BY step, context, outcome
     )
     SELECT jsonb_build_object(
       'enabled', true,

@@ -23,11 +23,11 @@ const recorder = (clearing=false) => {
 }
 
 /** Record only a tightly validated paid-social UTM; never store a full URL. */
-export function stageMarketingLanding(search?: string): void {
+export function stageMarketingLanding(search?: string, options: { countHit?: boolean } = {}): void {
   const current=captureAnalyticsRequest();if(!current())return
   recorder()?.captureLanding(search ?? window.location.search)
   // A hit is a browser signal, not a unique person. No UUID, IP, fbclid or URL.
-  if (!PAZO_MARKETING_LANDING_ENABLED || typeof window === 'undefined') return
+  if (!PAZO_MARKETING_LANDING_ENABLED || typeof window === 'undefined' || options.countHit === false) return
   const attr = parsePazoCampaign(search ?? window.location.search, Date.now())
   if (!attr) return
   try {

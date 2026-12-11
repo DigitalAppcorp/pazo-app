@@ -16,8 +16,8 @@ function manualSteps(es: boolean) {
     ? `En el menú de este navegador, elige «Abrir en el navegador» y continúa en ${ios ? 'Safari' : 'Chrome'}.`
     : `From this browser's menu, choose “Open in browser” and continue in ${ios ? 'Safari' : 'Chrome'}.`
   if (ios) return es
-    ? 'En Safari, toca Compartir y elige «Añadir a pantalla de inicio».'
-    : 'In Safari, tap Share, then choose “Add to Home Screen.”'
+    ? 'En Safari, toca Compartir y elige «Añadir a pantalla de inicio». En iPhone, los avisos solo llegan si abres PAZO desde ese ícono.'
+    : 'In Safari, tap Share, then choose “Add to Home Screen.” On iPhone, alerts only arrive when you open PAZO from that icon.'
   return es
     ? 'Abre PAZO en Chrome y busca «Instalar aplicación» o «Añadir a pantalla de inicio» en el menú.'
     : 'Open PAZO in Chrome and look for “Install app” or “Add to Home screen” in the menu.'

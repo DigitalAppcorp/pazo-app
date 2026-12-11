@@ -67,3 +67,40 @@ test('Administration reads only well-formed account totals',async()=>{
  assert.equal(pushStateLabel({signup:'in_app_browser',device:'subscribed'},'es'),'activos en el teléfono · se registró en Instagram o Facebook')
  assert.equal(pushStateLabel({signup:null,device:null},'en'),'no data yet')
 })
+
+test('leaving Instagram/Facebook keeps the page and its campaign, with no jump elsewhere',async()=>{
+ const {socialExitUrl,readSocialExitArrival}=await import('./socialExitCore.ts')
+ const href='https://pazo-app.vercel.app/?utm_source=meta&utm_medium=paid_social&utm_campaign=c&utm_content=x#top'
+ const android=socialExitUrl(href,'Mozilla/5.0 (Linux; Android 14) Instagram 300','signup')
+ assert.equal(android,'intent://pazo-app.vercel.app/?utm_source=meta&utm_medium=paid_social&utm_campaign=c&utm_content=x&pazo_go=signup#Intent;scheme=https;package=com.android.chrome;end')
+ const ios=socialExitUrl(href,'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) FBAN/FBIOS','login')
+ assert.equal(ios,'x-safari-https://pazo-app.vercel.app/?utm_source=meta&utm_medium=paid_social&utm_campaign=c&utm_content=x&pazo_go=login')
+ assert.equal(socialExitUrl(href,'Mozilla/5.0 (Windows NT 10.0)','signup'),null)
+ assert.equal(socialExitUrl('http://pazo-app.vercel.app/','Android','signup'),null)
+ assert.equal(socialExitUrl('javascript:alert(1)','Android','signup'),null)
+ const arrival=readSocialExitArrival('https://pazo-app.vercel.app/?utm_source=meta&pazo_go=signup')
+ assert.deepEqual(arrival,{target:'signup',cleanHref:'https://pazo-app.vercel.app/?utm_source=meta'})
+ assert.equal(readSocialExitArrival('https://pazo-app.vercel.app/?pazo_go=admin'),null)
+ assert.equal(readSocialExitArrival('https://pazo-app.vercel.app/'),null)
+})
+
+test('the jump result is a closed, fresh category and the database accepts the new steps',async()=>{
+ const {parseSocialExit}=await import('./pushJourneyCore.ts')
+ const now=Date.UTC(2026,11,11)
+ assert.equal(parseSocialExit(JSON.stringify({outcome:'opened',at:now}),now),'opened')
+ assert.equal(parseSocialExit(JSON.stringify({outcome:'stayed',at:now}),now),'stayed')
+ assert.equal(parseSocialExit(JSON.stringify({outcome:'granted',at:now}),now),undefined)
+ assert.equal(parseSocialExit(JSON.stringify({outcome:'opened',at:now-SIGNUP_PERMISSION_TTL_MS-1}),now),undefined)
+ assert.match(migration,/WHEN 'social_exit' THEN p_context = '' AND p_outcome IN \('opened','stayed'\)/)
+ assert.match(migration,/p_context IN \('care','lost_alert','bell','home'\)/)
+})
+
+test('help says where to tap on each phone',async()=>{
+ const {socialBrowserHelp,blockedAlertsHelp}=await import('./pushHelpCopy.ts')
+ assert.match(socialBrowserHelp('es').text,/Toca ··· arriba a la derecha/)
+ assert.match(socialBrowserHelp('en').text,/Open in browser/)
+ assert.match(blockedAlertsHelp('es',{ios:true,installed:true}).text,/Ajustes → Notificaciones → PAZO/)
+ assert.match(blockedAlertsHelp('es',{ios:false,installed:true}).text,/Información de la app/)
+ assert.match(blockedAlertsHelp('es',{ios:false,installed:false}).text,/dirección de la página/)
+ assert.match(blockedAlertsHelp('en',{ios:false,installed:false}).text,/choose Allow/)
+})

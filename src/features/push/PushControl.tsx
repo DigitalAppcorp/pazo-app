@@ -9,7 +9,9 @@ import {
   saveReturnTipPreference,
   type PushPreferences,
 } from './pushService'
-import type { PushEnvironment } from './pushSupport'
+import { isIos, type PushEnvironment } from './pushSupport'
+import { isPazoStandalone } from '../pwa/installPromptBridge'
+import { blockedAlertsHelp, socialBrowserHelp } from './pushHelpCopy'
 import { recordPushJourney, type JourneyOfferContext } from './pushJourney'
 
 interface PushControlProps {
@@ -91,9 +93,7 @@ export const PushControl = ({ lang, variant, reason, journey, petId }: PushContr
   if (environment === 'unsupported' || active === null) return tipsControl
 
   if (environment === 'in-app-browser') {
-    return <><Notice
-      title={es ? 'Abre PAZO en tu navegador' : 'Open PAZO in your browser'}
-      text={es ? 'Aquí no llegan avisos. Ábrelo en Safari o Chrome.' : 'Alerts cannot reach you here. Open it in Safari or Chrome.'} />{tipsControl}</>
+    return <><Notice {...socialBrowserHelp(lang)} />{tipsControl}</>
   }
   if (environment === 'ios-needs-install') {
     return <><Notice
@@ -101,9 +101,11 @@ export const PushControl = ({ lang, variant, reason, journey, petId }: PushContr
       text={es ? 'En Safari: Compartir → Añadir a pantalla de inicio. Luego abre PAZO desde ahí.' : 'In Safari: Share → Add to Home Screen. Then open PAZO from there.'} />{tipsControl}</>
   }
   if (environment === 'denied') {
-    return variant === 'panel' ? <><Notice
-      title={es ? 'Avisos bloqueados' : 'Alerts are blocked'}
-      text={es ? 'Actívalos en los ajustes de tu teléfono.' : 'Turn them on in your phone settings.'} />{tipsControl}</> : null
+    // Step 4: where the alerts would help, say exactly how to unblock them on this phone.
+    return <><Notice {...blockedAlertsHelp(lang, {
+      ios: isIos(navigator.userAgent, navigator.platform, navigator.maxTouchPoints),
+      installed: isPazoStandalone(),
+    })} />{tipsControl}</>
   }
   if (!enabled) return tipsControl
 
