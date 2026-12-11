@@ -44,6 +44,23 @@ Se guardan categorías cerradas, no el texto del navegador, el modelo del teléf
 
 **Decisión del PO pendiente:** aprobar el texto nuevo del aviso de privacidad y el encendido.
 
+### Borrador del aviso de privacidad (11-dic-2026, pendiente de aprobación del PO)
+
+Nueva sección del aviso, en español e inglés. La fecha se pone al publicar.
+
+> **Cómo llegan los avisos a tu teléfono**
+>
+> Para entender por qué los avisos no llegan a algunos teléfonos, mejorar PAZO y medir nuestras campañas, guardamos con tu cuenta, y con tu mascota cuando corresponde, la fecha y el resultado de estos pasos: el tipo de navegador en el que estabas cuando PAZO te ofreció los avisos (dentro de Instagram o Facebook, iPhone sin PAZO instalado, navegador sin avisos, avisos bloqueados o navegador compatible); si viste la oferta de avisos y qué elegiste; si tu teléfono dio el permiso y si la activación funcionó; si pasaste del navegador de una red social a tu navegador habitual; y si viste la sugerencia del primer cuidado y qué elegiste. Solo guardamos esas categorías: no guardamos el nombre ni la versión de tu navegador, el modelo de tu teléfono, tu dirección IP ni lo que escribes. Estos datos se conservan mientras exista tu cuenta y se borran al eliminarla. Solo Administración puede verlos y no los enviamos a Meta ni a otros terceros. Los respaldos siguen sus propios ciclos. Respetamos tu control de medición y la señal Global Privacy Control: si los usas, no registramos estos pasos. Vigente desde [fecha de publicación].
+
+> **How alerts reach your phone**
+>
+> To understand why alerts do not reach some phones, improve PAZO and measure our campaigns, we keep with your account, and with your pet where relevant, the date and outcome of these steps: the type of browser you were in when PAZO offered alerts (inside Instagram or Facebook, iPhone without PAZO installed, browser without alerts, alerts blocked or compatible browser); whether you saw the alerts offer and what you chose; whether your phone granted permission and whether activation worked; whether you moved from a social app’s browser to your usual browser; and whether you saw the first care suggestion and what you chose. We only keep those categories: we do not keep your browser’s name or version, your phone model, your IP address or what you type. This data is kept while your account exists and deleted when you delete it. Only Administration can see it and we do not send it to Meta or other third parties. Backups follow their own cycles. We respect your measurement control and the Global Privacy Control signal: if you use them, we do not record these steps. Effective from [publication date].
+
+**Preguntas para el PO en este borrador:**
+1. Respetar el control de medición y GPC, como el resto de mediciones de PAZO. Recomendado: sí. Cuesta poco, mantiene la coherencia con el resto del aviso y quienes lo usan son muy pocos.
+2. Lo que se guarda sigue siendo exactamente la lista de categorías de arriba. Cualquier dato nuevo después exige otro cambio del aviso.
+
+
 ## Paso 2 — Sacar a la gente del navegador de Meta sin botones nuevos
 
 **Ataca la causa 1.**
@@ -135,3 +152,4 @@ Hasta que más cuentas tengan avisos, no se encienden:
 | 2026-12-08 | Hoja creada a pedido del PO. Propuesta sin GO y sin código. |
 | 2026-12-08 | El PO decidió: medición del paso 1 permanente e identificada por cuenta y mascota (no 14 días), y salida del navegador de Meta sin botones nuevos. De acuerdo con el resto. |
 | 2026-12-08 | El PO pidió resolver el caso en que Meta no deje abrir el navegador. Plan por capas en el paso 2, sin botones nuevos. Aún sin GO para unir a `main` ni empezar el paso 1. |
+| 2026-12-11 | El PO ordenó empezar el plan. Paso 1: borrador del aviso de privacidad ES/EN para su aprobación. Sin código ni recogida hasta aprobarlo. |
