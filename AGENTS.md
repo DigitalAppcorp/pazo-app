@@ -5,9 +5,14 @@ Antes de tocar registro, avisos push, cuidados o el panel de Usuarios/Mascotas, 
 **Mejora pendiente y en desarrollo (8-dic-2026): bienvenida entre mascotas.** Antes de programarla, leer [docs/reatraccion/MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md](docs/reatraccion/MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md): idea del PO y sugerencia aprobada tal cual. Solo diseño; sin GO no hay código ni publicación.
 
 ---
+## Producción — panel: Resumen compacto, Usuarios/Mascotas y PayPal (12-dic-2026 UTC)
+
+OK del PO en chat: «Sí, los tres» y «Publícalos». PR #227 (`main` `96d41c88`), CI 20/20. Vercel producción `pazo-o4mwov616-digitalapp.vercel.app`. Resumen: «Requiere atención» (soporte sin resolver, borradores de Vigilante, denuncias si hay moderación; lecturas de las mismas fuentes, sin datos nuevos) y en el teléfono bloques plegados (`AdminFold`). Usuarios/Mascotas: buscador y orden sobre la página cargada (30 cuentas), filas que se abren en el teléfono y tabla ordenable en la PC. PayPal: solo presentación (pestañas deslizables, cifras en cuadrícula, una columna bajo 360 px, un solo «Actualizar estado» que también relee el registro Live); lógica de pagos intacta. Contratos admin-visual e intelligence ampliados solo para esto. **NOT_TESTED en un Android real.** Rollback: `pazo-o2lvm0que-digitalapp.vercel.app`.
+
+---
 ## Producción — panel de administración: entrada directa y barra en el teléfono (12-dic-2026 UTC)
 
-OK del PO en chat: «Sí, empieza» y «Sí, publícalo». PR #226 (`main` `c1f494d2`). Vercel producción `pazo-o2lvm0que-digitalapp.vercel.app`. Las cuentas de administración ven un escudo en el encabezado; enlace propio `#/admin/panel` (última sección) o `#/admin/panel/<sección>`; `AdminEntry` es el único dueño del panel y la tarjeta de «Mi mascota» lo abre. Teléfono: barra inferior Resumen, Usuarios, Mascotas, Soporte y «Más» (lista nativa `#pazo-admin-section`). PC sin cambios. Contrato visual ampliado solo para esto. **NOT_TESTED en un Android real.** Rollback: `pazo-m0jxz4enf-digitalapp.vercel.app`. Pendientes de la revisión: Resumen compacto en el teléfono, Usuarios/Mascotas y PayPal.
+OK del PO en chat: «Sí, empieza» y «Sí, publícalo». PR #226 (`main` `c1f494d2`). Vercel producción `pazo-o2lvm0que-digitalapp.vercel.app`. Las cuentas de administración ven un escudo en el encabezado; enlace propio `#/admin/panel` (última sección) o `#/admin/panel/<sección>`; `AdminEntry` es el único dueño del panel y la tarjeta de «Mi mascota» lo abre. Teléfono: barra inferior Resumen, Usuarios, Mascotas, Soporte y «Más» (lista nativa `#pazo-admin-section`). PC sin cambios. Contrato visual ampliado solo para esto. **NOT_TESTED en un Android real.** Rollback: `pazo-m0jxz4enf-digitalapp.vercel.app`. Puntos 3–5 publicados después en #227.
 
 ---
 ## Despliegue automático GitHub → Vercel (activo desde 12-dic-2026, OK del PO: «Sí, fusiónalo»)
