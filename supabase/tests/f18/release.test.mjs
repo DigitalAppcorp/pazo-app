@@ -14,6 +14,13 @@ test('F18 deployment review manifest matches the complete current Edge source cl
  assert.equal(pending.productionPushAllowed,false)
  assert.ok(manifest.entries.every(entry=>entry.files.length>1))
 })
-test('F18 source publication cannot deploy through Git integration',()=>{
- assert.equal(JSON.parse(readFileSync('vercel.json','utf8')).git.deploymentEnabled,false)
+// PO decision 12-dic-2026: Git deploys are back, but only main, and only when app files change.
+// Work branches (F18 included) still cannot deploy through Git integration.
+test('only main can deploy through Git integration, and only app changes spend a deployment',()=>{
+ const config=JSON.parse(readFileSync('vercel.json','utf8'))
+ assert.deepEqual(config.git.deploymentEnabled,{main:true})
+ assert.equal(config.ignoreCommand,'sh scripts/vercel-ignore-build.sh')
+ const script=readFileSync('scripts/vercel-ignore-build.sh','utf8')
+ assert.match(script,/if \[ "\$VERCEL_GIT_COMMIT_REF" != "main" \]; then[\s\S]*?exit 0/)
+ assert.match(script,/git diff --quiet "\$base" HEAD -- \\\n  src public api index\.html maintenance-admin\.html/)
 })

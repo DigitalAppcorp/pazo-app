@@ -5,6 +5,11 @@ Antes de tocar registro, avisos push, cuidados o el panel de Usuarios/Mascotas, 
 **Mejora pendiente y en desarrollo (8-dic-2026): bienvenida entre mascotas.** Antes de programarla, leer [docs/reatraccion/MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md](docs/reatraccion/MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md): idea del PO y sugerencia aprobada tal cual. Solo diseño; sin GO no hay código ni publicación.
 
 ---
+## Despliegue automático GitHub → Vercel (propuesta 12-dic-2026, pendiente del OK del PO)
+
+El PO apagó el despliegue automático (`git.deploymentEnabled=false`) porque cada cambio gastaba despliegues de Vercel. Pidió volver a tenerlo sin que un cambio pequeño despliegue. Propuesta en `vercel.json` + `scripts/vercel-ignore-build.sh`: solo `main` despliega, y solo si cambió algo que va en la app (`src`, `public`, `api`, HTML, dependencias y configuración de build). Documentación, pruebas, SQL y scripts no despliegan. Si se añade a la app una carpeta o archivo de build nuevo, sumarlo a la lista del script.
+
+---
 ## Producción — dónde se pierden los avisos y pasos 2–4 (12-dic-2026 UTC)
 
 GO del PO en chat (11-dic-2026, enviado con su Allow desde otra sesión): «publicar todas las mejoras de avisos ya, aunque no se hayan probado en un teléfono real». SQL instalado **una vez** con `apply_migration`: fuente `20261211120000` → hospedada `20261212001221`. **No reinstalar ni ejecutar `db push` global.** Puerta `push_journey_private.collection_gate` encendida el 2026-12-12 00:12:39 UTC. Apagar la medición: `update push_journey_private.collection_gate set enabled=false`.

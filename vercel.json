@@ -1,6 +1,9 @@
 {
+  "ignoreCommand": "sh scripts/vercel-ignore-build.sh",
   "git": {
-    "deploymentEnabled": false
+    "deploymentEnabled": {
+      "main": true
+    }
   },
   "rewrites": [
     {
