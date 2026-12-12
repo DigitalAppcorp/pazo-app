@@ -342,7 +342,7 @@ export function AdminPaypalLiveConsole({
       </header>
       <nav
         aria-label={t('Secciones PayPal Live', 'PayPal Live sections')}
-        className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0"
+        className="flex min-w-0 max-w-full snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0"
       >
         {sections.map(([key, es, en]) => (
           <button
