@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { isModerator } from './reportingService'
 import { checkAdmin } from '../admin/adminDashboardService'
-import { AdminDashboard } from '../admin/components/AdminDashboard'
+import { openAdminPanel } from '../admin/adminRoute'
 import { ModeratorQueue } from './ModeratorQueue'
 import { ModerationMediaQueue } from './ModerationMediaQueue'
 import { VigilantePanel } from '../vigilante/admin/VigilantePanel'
@@ -9,7 +9,7 @@ import { VigilantePanel } from '../vigilante/admin/VigilantePanel'
 export function ModerationAccess({enabled,lang}:{enabled:boolean;lang:'es'|'en'}){
  const [allowed,setAllowed]=useState(false)
  const [adminAllowed,setAdminAllowed]=useState(false)
- const [screen,setScreen]=useState<'reports'|'media'|'dashboard'|'vigilante'|null>(null)
+ const [screen,setScreen]=useState<'reports'|'media'|'vigilante'|null>(null)
  // A Vigilante notice opens the panel straight on its inbox.
  useEffect(()=>{
   if(typeof window==='undefined')return
@@ -42,7 +42,7 @@ export function ModerationAccess({enabled,lang}:{enabled:boolean;lang:'es'|'en'}
        :(lang==='es'?'Moderación':'Moderation')}
   </h3>
   <div className="flex flex-wrap gap-2">
-   {adminAllowed&&<button type="button" onClick={()=>setScreen('dashboard')}
+   {adminAllowed&&<button type="button" onClick={openAdminPanel}
      className="rounded-full bg-[#E1E53F] px-4 py-3 text-[12px] font-extrabold text-[#204E4A] hover:bg-[#EDF150] focus-visible:bg-[#EDF150]">
      {lang==='es'?'Centro de control':'Control center'}
     </button>}
@@ -56,6 +56,5 @@ export function ModerationAccess({enabled,lang}:{enabled:boolean;lang:'es'|'en'}
   {allowed&&screen==='reports'&&<ModeratorQueue lang={lang} onClose={()=>setScreen(null)}/>}
   {allowed&&screen==='media'&&<ModerationMediaQueue lang={lang} onClose={()=>setScreen(null)}/>}
   {adminAllowed&&screen==='vigilante'&&<VigilantePanel lang={lang} onClose={()=>setScreen(null)}/>}
-  {adminAllowed&&screen==='dashboard'&&<AdminDashboard lang={lang} onClose={()=>setScreen(null)} onOpenReports={allowed?()=>setScreen('reports'):undefined}/>}
  </section>
 }

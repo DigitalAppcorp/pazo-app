@@ -14,15 +14,24 @@ for(const p of ['src/components/modals/CareModal.tsx','src/components/modals/Not
 for(const p of ['src/features/marketing/attribution.ts', 'src/features/marketing/adminSummary.ts', 'src/features/marketing/landingSignal.ts', 'src/features/marketing/BehaviorFilters.tsx', 'src/features/marketing/FirstUtilityPanel.tsx', 'src/features/marketing/ExecutiveAnalytics.tsx', 'src/features/marketing/visualSummary.ts', 'src/features/admin/components/AdminMarketingPanel.tsx', 'supabase/functions/pazo-marketing-attribution/intakeCore.mjs', 'supabase/functions/pazo-marketing-landing/landingCore.mjs'])allowed.add(p)
 // PO GO 3-nov-2026 (Vigilante), covered by test:vigilante and vigilante-pg17.mjs; see docs/vigilante/VIGILANTE_RELEASE_RUNBOOK.md.
 for(const p of ['src/components/views/HomeView.tsx','src/components/views/PublicProfileView.tsx','src/features/moderation/ModerationAccess.tsx','src/services/careService.ts','src/services/petService.ts','src/services/rescueService.ts','src/types/pazo.ts'])allowed.add(p)
+// PO OK 12-dic-2026 (direct admin entry and phone bottom bar), covered by adminDashboard.test.mjs.
+allowed.add('src/components/HeaderBar.tsx')
 // PO-authorized privacy notice change for the one-time Auth confirmation reminder.
 allowed.add('src/features/legal/legalCopy.test.mjs')
 const paths=execFileSync('git',['ls-tree','-r','--name-only',base],{encoding:'utf8'}).trim().split('\n').filter(p=>p.startsWith('src/')&&!allowed.has(p)||p.startsWith('supabase/migrations/')||p.startsWith('supabase/functions/')&&!allowed.has(p))
 for(const p of paths)assert.equal(hash(read(p)),hash(released(p)),p+' must preserve released behavior')
 // Keep the native controller, effects, auth, operations and focus trap intact.
 const controller=s=>{const f=ts.createSourceFile('AdminDashboard.tsx',s,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);const n=f.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='AdminDashboard');assert.ok(n?.body);const printer=ts.createPrinter({removeComments:true});return n.body.statements.filter(n=>!ts.isReturnStatement(n)).map(n=>printer.printNode(ts.EmitHint.Unspecified,n,f)).join('\n')}
-assert.equal(hash(controller(read('src/features/admin/components/AdminDashboard.tsx'))),hash(controller(released('src/features/admin/components/AdminDashboard.tsx'))),'native controller changed outside return JSX')
+// PO OK 12-dic-2026 (direct admin entry): the panel may start on the remembered section and keep it in the address; nothing else in the controller changes.
+const withoutDirectEntry=s=>s.replace('useState<Section>(initialSection);',"useState<Section>('summary');").replace('\nuseEffect(() => { rememberAdminSection(section); }, [section]);','')
+assert.equal(hash(withoutDirectEntry(controller(read('src/features/admin/components/AdminDashboard.tsx')))),hash(controller(released('src/features/admin/components/AdminDashboard.tsx'))),'native controller changed outside return JSX')
 const responsiveTest='src/features/admin/testing/adminDashboard.test.mjs'
 const expectedResponsiveTest=released(responsiveTest).replace("assert.ok(board.includes('overflow-x-auto'),'Small-screen tabs remain accessible')","assert.ok(board.includes('id=\"pazo-admin-section\"')&&board.includes('onChange={e=>selectSection(e.target.value as Section)}'),'Native mobile selector exposes every section without clipped horizontal tabs')")
+ // PO OK 12-dic-2026 (direct admin entry): AdminEntry owns the panel; ModerationAccess only opens it.
+ .replace("const access=read('src/features/moderation/ModerationAccess.tsx')\n","const access=read('src/features/moderation/ModerationAccess.tsx')\nconst entry=read('src/features/admin/components/AdminEntry.tsx')\n")
+ .replace(` assert.ok(access.includes("onOpenReports={allowed?()=>setScreen('reports'):undefined}"))\n`,` assert.ok(entry.includes('onOpenReports={canModerate?'),'The single panel owner keeps reports for moderators only')\n assert.ok(access.includes('onClick={openAdminPanel}'),'The «Mi mascota» card opens the same panel')\n`)
+ .replace(" assert.ok(access.includes('<AdminDashboard'))"," assert.ok(entry.includes('<AdminDashboard'))")
+ .replace(` assert.ok(access.includes("onOpenReports={allowed?()=>setScreen('reports'):undefined}"),'Reports action only for moderators')\n`,` assert.ok(entry.includes('onOpenReports={canModerate?'),'Reports action only for moderators')\n assert.ok(board.includes('pazo-admin-bottom-nav')&&board.includes("mobileShortcuts:Section[]=['summary','users','pets','support']"),'Phones get a bottom bar with the most used sections and «Más»')\n`)
 assert.equal(hash(read(responsiveTest)),hash(expectedResponsiveTest),'Only the obsolete clipped-tabs assertion may change')
 const marketingTest='src/features/admin/testing/adminMarketingDashboard.test.mjs'
 assert.equal(hash(read(marketingTest)),hash(released(marketingTest).replace("(section!=='behavior'&&)?loading","(section!=='behavior'&&)?(section!=='summary'&&)?loading").replace("(section!=='behavior'&&)?error","(section!=='behavior'&&)?(section!=='summary'&&)?error")),'Only summary loading independence assertions may change')

@@ -14,6 +14,7 @@ import {AdminSignupReadout} from './AdminSignupReadout'
 import {AdminPwaInstallationCounts} from './AdminPwaInstallationCounts'
 import {AdminPushJourney} from './AdminPushJourney'
 import {pushJourneyEnabled} from '../../push/pushJourney'
+import {rememberAdminSection} from '../adminRoute'
 import {pushStateLabel} from '../adminPushJourney'
 import {AdminTestAccountToggle} from './AdminTestAccountToggle'
 import { sharedPetUrl } from '../../profile/sharedPetRoute'
@@ -50,6 +51,8 @@ const sections:{key:Section;es:string;en:string;icon:AdminGlyphName;group:NavGro
  {key:'infra',es:'Supabase',en:'Supabase',icon:'database',group:'ops'},
  {key:'paypal',es:'Configuración · PayPal',en:'Settings · PayPal',icon:'settings',group:'ops',navEs:'PayPal',navEn:'PayPal'},
 ]
+// Most used on a phone; the rest live under «Más».
+const mobileShortcuts:Section[]=['summary','users','pets','support']
 const overviewSections:Section[]=['users','pets','finance','activity','content','ideas','places','infra']
 const periodSections:Section[]=['activity','marketing']
 const n=(number:number)=>number.toLocaleString('es-US')
@@ -98,9 +101,9 @@ function PageTools({lang,show,showRefresh,loading,overview,onRefresh,children}:{
  </div>
 }
 
-export function AdminDashboard({lang,onClose,onOpenReports}:{lang:'es'|'en';onClose:()=>void;onOpenReports?:()=>void}){
+export function AdminDashboard({lang,onClose,onOpenReports,initialSection='summary'}:{lang:'es'|'en';onClose:()=>void;onOpenReports?:()=>void;initialSection?:Section}){
  const visibleSections=sections.filter(item=>item.key!=='reports'||Boolean(onOpenReports))
- const [section,setSection]=useState<Section>('summary')
+ const [section,setSection]=useState<Section>(initialSection)
  const [period,setPeriod]=useState<7|30|90>(30)
  const [overview,setOverview]=useState<AdminOverview|null>(null)
  const [users,setUsers]=useState<AdminUser[]>([])
@@ -152,6 +155,7 @@ export function AdminDashboard({lang,onClose,onOpenReports}:{lang:'es'|'en';onCl
   }
  },[onClose])
  const l=(es:string,en:string)=>lang==='es'?es:en
+ useEffect(()=>{rememberAdminSection(section)},[section])
  const refresh=useCallback(async()=>{
   setLoading(true);setError('')
   try{
@@ -209,7 +213,7 @@ export function AdminDashboard({lang,onClose,onOpenReports}:{lang:'es'|'en';onCl
     <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3">
      <div className="min-w-0">
       <p className="text-[11px] font-black tracking-wide text-[#739087] lg:hidden">pazo. · ADMIN</p>
-      <h2 className="sr-only lg:not-sr-only lg:text-[27px] lg:font-black lg:tracking-tight lg:text-[#162B29]">
+      <h2 className="truncate text-[20px] font-black tracking-tight text-[#162B29] lg:text-[27px]">
        {lang==='es'?sections.find(item=>item.key===section)?.es:sections.find(item=>item.key===section)?.en}
       </h2>
      </div>
@@ -220,16 +224,6 @@ export function AdminDashboard({lang,onClose,onOpenReports}:{lang:'es'|'en';onCl
       </button>
      </div>
     </div>
-    <nav aria-label={l('Secciones del panel','Dashboard sections')} className="mx-auto mt-3 max-w-[1600px] lg:hidden">
-     <label htmlFor="pazo-admin-section" className="sr-only">{l('Sección del panel','Dashboard section')}</label>
-     <select id="pazo-admin-section" aria-label={l('Secciones del panel','Dashboard sections')} value={section} onChange={e=>selectSection(e.target.value as Section)}
-       className="min-h-11 w-full rounded-[14px] bg-white px-4 text-[13px] font-bold text-[#204E4A] focus-visible:bg-[#E1E53F]">
-      {navGroups.map(group=>{
-       const options=visibleSections.map(item=>item.group===group.key?<option key={item.key} value={item.key}>{lang==='es'?item.es:item.en}</option>:null)
-       return group.es?<optgroup key={group.key} label={lang==='es'?group.es:group.en}>{options}</optgroup>:options
-      })}
-     </select>
-    </nav>
    </header>
    <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 lg:px-7 lg:pt-1">
     <div className="mx-auto max-w-[1600px] space-y-4 lg:space-y-4">
@@ -538,6 +532,30 @@ export function AdminDashboard({lang,onClose,onOpenReports}:{lang:'es'|'en';onCl
     </div>}
     </div>
    </main>
+   {/* Phones: the most used sections one tap away; «Más» opens the full native list. */}
+   <nav aria-label={l('Secciones del panel','Dashboard sections')} className="pazo-admin-bottom-nav shrink-0 bg-white px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-6px_24px_rgba(32,78,74,0.07)] lg:hidden">
+    <ul className="mx-auto grid max-w-[560px] grid-cols-5 gap-1">
+     {mobileShortcuts.filter(key=>visibleSections.some(item=>item.key===key)).map(key=>{
+      const item=sections.find(entry=>entry.key===key)!
+      return <li key={key}><button type="button" aria-current={section===key?'page':undefined} onClick={()=>selectSection(key)}
+       className={"flex min-h-[52px] w-full flex-col items-center justify-center gap-0.5 rounded-[14px] px-1 text-[11px] font-extrabold leading-tight "+(section===key?'bg-[#204E4A] text-white':'text-[#204E4A] hover:bg-[#F1F4EA] focus-visible:bg-[#E1E53F]')}>
+       <AdminGlyph name={item.icon} size={20}/><span className="max-w-full truncate">{lang==='es'?item.navEs??item.es:item.navEn??item.en}</span>
+      </button></li>
+     })}
+     <li className={"relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[14px] px-1 text-[11px] font-extrabold leading-tight focus-within:bg-[#E1E53F] focus-within:text-[#204E4A] "+(mobileShortcuts.includes(section)?'text-[#204E4A]':'bg-[#204E4A] text-white')}>
+      <AdminGlyph name="layers" size={20}/>
+      <span aria-hidden="true" className="max-w-full truncate">{mobileShortcuts.includes(section)?l('Más','More'):(lang==='es'?sections.find(item=>item.key===section)?.navEs??sections.find(item=>item.key===section)?.es:sections.find(item=>item.key===section)?.navEn??sections.find(item=>item.key===section)?.en)}</span>
+      <label htmlFor="pazo-admin-section" className="sr-only">{l('Más secciones del panel','More dashboard sections')}</label>
+     <select id="pazo-admin-section" aria-label={l('Secciones del panel','Dashboard sections')} value={section} onChange={e=>selectSection(e.target.value as Section)}
+       className="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+      {navGroups.map(group=>{
+       const options=visibleSections.map(item=>item.group===group.key?<option key={item.key} value={item.key}>{lang==='es'?item.es:item.en}</option>:null)
+       return group.es?<optgroup key={group.key} label={lang==='es'?group.es:group.en}>{options}</optgroup>:options
+      })}
+     </select>
+     </li>
+    </ul>
+   </nav>
   </div>
  </div>,document.body)
 }

@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 const read=path=>readFileSync(new URL('../../../../'+path,import.meta.url),'utf8')
 const migration=read('supabase/migrations/20261018234721_pazo_admin_observability_dashboard_20261018.sql')
 const access=read('src/features/moderation/ModerationAccess.tsx')
+const entry=read('src/features/admin/components/AdminEntry.tsx')
 const board=read('src/features/admin/components/AdminDashboard.tsx')
 const client=read('src/features/admin/adminDashboardService.ts')
 const app=read('src/App.tsx')
@@ -52,12 +53,13 @@ test('existing moderator queue remains visible even if new analytics RPC fails',
  assert.ok(!access.includes('if(!enabled||!allowed)return null'))
  assert.ok(access.includes("{allowed&&screen==='reports'&&<ModeratorQueue"))
  assert.ok(access.includes("{allowed&&screen==='media'&&<ModerationMediaQueue"))
- assert.ok(access.includes("onOpenReports={allowed?()=>setScreen('reports'):undefined}"))
+ assert.ok(entry.includes('onOpenReports={canModerate?'),'The single panel owner keeps reports for moderators only')
+ assert.ok(access.includes('onClick={openAdminPanel}'),'The «Mi mascota» card opens the same panel')
  assert.ok(board.includes("sections.filter(item=>item.key!=='reports'||Boolean(onOpenReports))"))
  assert.equal((board.match(/visibleSections\.map\(item=>/g)||[]).length,2)
  assert.ok(access.includes('ModeratorQueue'))
  assert.ok(access.includes('ModerationMediaQueue'))
- assert.ok(access.includes('<AdminDashboard'))
+ assert.ok(entry.includes('<AdminDashboard'))
 })
 
 test('daily activity is specific, rate limited by user/module/date and never captures content',()=>{
@@ -126,7 +128,8 @@ test('responsive admin dashboard escapes mobile shell and exposes functional lay
  assert.ok(board.includes('min-h-11'),'Minimum touch target for mobile controls')
  assert.ok(board.includes("aria-current={section===item.key?'page':undefined}"),'Nav communicates active section to screen readers')
  assert.ok(board.includes('onOpenReports'),'Moderation shortcut is functional')
- assert.ok(access.includes("onOpenReports={allowed?()=>setScreen('reports'):undefined}"),'Reports action only for moderators')
+ assert.ok(entry.includes('onOpenReports={canModerate?'),'Reports action only for moderators')
+ assert.ok(board.includes('pazo-admin-bottom-nav')&&board.includes("mobileShortcuts:Section[]=['summary','users','pets','support']"),'Phones get a bottom bar with the most used sections and «Más»')
 })
 
 test('executive visual reference uses only actual query fields and never represents sandbox as live revenue',()=>{

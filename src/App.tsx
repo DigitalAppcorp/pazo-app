@@ -73,6 +73,7 @@ import type {
 import { INITIAL_PETS } from './data/mockData'
 
 import { BottomNav, type NavTab } from './components/BottomNav'
+import { AdminEntry } from './features/admin/components/AdminEntry'
 import { HeaderBar } from './components/HeaderBar'
 import { HomeView } from './components/views/HomeView'
 import { CommunitiesView } from './components/views/CommunitiesView'
@@ -2631,15 +2632,20 @@ function PazoMain() {
         ) : (
           <div className="flex flex-col h-full bg-[#FAF8F5] relative overflow-hidden">
 
-            <HeaderBar
-              lang={lang}
-              onToggleLang={handleToggleLanguage}
-              onOpenSearch={() => setIsSearchOpen(true)}
-              onOpenMessages={() => setIsMessagesOpen(true)}
-              onOpenNotifications={handleOpenNotifications}
-              unreadMessagesCount={unreadMessages}
-              unreadNotificationsCount={unreadNotifications}
-            />
+            <AdminEntry enabled={Boolean(user?.id) && !isDemoUser} lang={lang}>
+              {(openAdmin) => (
+                <HeaderBar
+                  lang={lang}
+                  onToggleLang={handleToggleLanguage}
+                  onOpenSearch={() => setIsSearchOpen(true)}
+                  onOpenMessages={() => setIsMessagesOpen(true)}
+                  onOpenNotifications={handleOpenNotifications}
+                  unreadMessagesCount={unreadMessages}
+                  unreadNotificationsCount={unreadNotifications}
+                  onOpenAdmin={openAdmin}
+                />
+              )}
+            </AdminEntry>
 
             {isDemoUser && (
               <DemoBanner lang={lang} onCreateAccount={() => leaveDemo('signup')} onExit={() => leaveDemo('welcome')} />
