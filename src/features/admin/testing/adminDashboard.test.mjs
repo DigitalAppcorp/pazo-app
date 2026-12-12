@@ -95,7 +95,7 @@ test('rank ALL active fake doors and allow users to choose intent without forced
 test('mobile control center contains comprehensive operator sections and forbids decorative contours',()=>{
  for(const value of ["'summary'","'users'","'finance'","'ideas'","'infra'"])
   assert.ok(board.includes(value))
- assert.ok(board.includes('active_days_30'))
+ assert.ok(read('src/features/admin/components/AdminAccountBrowser.tsx').includes('active_days_30'),'Account rows still show active days')
  assert.ok(board.includes('unverified_checkout_attempts'))
  assert.ok(board.includes('database_bytes'))
  assert.ok(board.includes('stored_objects'))

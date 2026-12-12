@@ -210,6 +210,8 @@ try {
   const admin = await pageFor({ id: other, width: 320 })
   await admin.goto(`${origin}/supabase/tests/marketing/behavior-harness.html?lang=es`)
   await admin.locator('#pazo-admin-section').selectOption('users')
+  // Account rows open their details on tap (PO OK 12-dic-2026).
+  await admin.getByRole('button', { name: /private-owner@invalid\.example/ }).click()
   await admin.getByText('Anuncio · Meta · pazo_beta_local_202610', { exact: true }).waitFor()
   await admin.locator('#pazo-admin-section').selectOption('pets')
   const adminLink = admin.getByRole('link', { name: 'Ver perfil público de Luna en otra pestaña' })
