@@ -388,7 +388,7 @@ export function AdminPaypalLiveConsole({
             <h4 className="font-black">
               {t('Estado operativo', 'Operational status')}
             </h4>
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:gap-3 lg:grid-cols-3">
               {tile(
                 t('Merchant conectado', 'Merchant connected'),
                 credentialsChecked
