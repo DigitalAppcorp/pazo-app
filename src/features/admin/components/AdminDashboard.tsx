@@ -12,6 +12,9 @@ import { AdminGlyph,AdminDonut,AdminCohortColumns,AdminModuleRings,type AdminGly
 import { InfoTip,PulseTile,RankBars } from './AdminClarity'
 import {AdminSignupReadout} from './AdminSignupReadout'
 import {AdminPwaInstallationCounts} from './AdminPwaInstallationCounts'
+import {AdminPushJourney} from './AdminPushJourney'
+import {pushJourneyEnabled} from '../../push/pushJourney'
+import {pushStateLabel} from '../adminPushJourney'
 import {AdminTestAccountToggle} from './AdminTestAccountToggle'
 import { sharedPetUrl } from '../../profile/sharedPetRoute'
 import {
@@ -248,6 +251,7 @@ export function AdminDashboard({lang,onClose,onOpenReports}:{lang:'es'|'en';onCl
       <PulseTile icon="layers" label={l('Publicaciones','Posts')} value={overview?n(overview.people.posts):'—'} onOpen={()=>selectSection('content')}/>
      </div>}
      {section==='summary'&&<AdminPwaInstallationCounts lang={lang}/>}
+     {section==='summary'&&pushJourneyEnabled()&&<AdminPushJourney lang={lang}/>}
      {(section==='summary'||section==='behavior')&&<ExecutiveAnalytics key={section} lang={lang} view={section==='summary'?'overview':'full'} onOpenMarketing={()=>selectSection('marketing')} onOpenBehavior={()=>selectSection('behavior')}/>}
      {section!=='paypal'&&section!=='marketing'&&section!=='behavior'&&section!=='summary'&&loading&&overviewSections.includes(section)&&<p role="status" className="rounded-2xl bg-white p-5 text-[13px]">{l('Consultando datos…','Loading data…')}</p>}
      {section!=='paypal'&&section!=='marketing'&&section!=='behavior'&&section!=='summary'&&error&&overviewSections.includes(section)&&<div role="alert" className="rounded-[20px] bg-[#F9E7DE] p-4 text-[13px] text-[#823E2D]">
@@ -428,6 +432,9 @@ export function AdminDashboard({lang,onClose,onOpenReports}:{lang:'es'|'en';onCl
          </dl>}
          {registration&&'ad_campaign' in registration&&<p className="!m-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-[#315B55]">
           {registration.ad_campaign ? `${l('Anuncio','Ad')} · Meta · ${registration.ad_campaign}` : l('Sin anuncio registrado','No ad recorded')}
+         </p>}
+         {registration?.push_state&&<p className="!m-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-[#315B55]">
+          {l('Avisos','Alerts')} · {pushStateLabel(registration.push_state,lang)}
          </p>}
          <AdminTestAccountToggle lang={lang} userId={u.user_id} row={u}/>
          {u.pets.length>0?<details className="group rounded-[12px] bg-[#EAF2E5]">

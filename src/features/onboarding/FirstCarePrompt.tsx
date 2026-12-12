@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { PazoStateIllustration } from '../illustrations/PazoStateIllustration'
+import { recordPushJourney } from '../push/pushJourney'
 
-export function FirstCarePrompt({ petName, lang, onStart, onDismiss }: {
+export function FirstCarePrompt({ petId, petName, lang, onStart, onDismiss }: {
+  /** For the alerts measurement: whether the first care suggestion is seen and used. */
+  petId?: string
   petName: string
   lang: 'es' | 'en'
   onStart: () => void
@@ -10,7 +13,15 @@ export function FirstCarePrompt({ petName, lang, onStart, onDismiss }: {
   const es = lang === 'es'
   const start = useRef<HTMLButtonElement>(null)
   useEffect(() => { start.current?.focus({ preventScroll: true }) }, [])
+  useEffect(() => {
+    if (petId) recordPushJourney({ step: 'care_suggestion', context: 'first_pet', outcome: 'shown', petId })
+  }, [petId])
+  const begin = () => {
+    if (petId) recordPushJourney({ step: 'care_suggestion', context: 'first_pet', outcome: 'started', petId })
+    onStart()
+  }
   const dismiss = () => {
+    if (petId) recordPushJourney({ step: 'care_suggestion', context: 'first_pet', outcome: 'dismissed', petId })
     onDismiss()
     document.querySelector<HTMLButtonElement>('nav[data-pazo-floating-nav] button[aria-current="page"]')?.focus({ preventScroll: true })
   }
@@ -33,7 +44,7 @@ export function FirstCarePrompt({ petName, lang, onStart, onDismiss }: {
       {es ? 'Puedes empezar por su próxima vacuna. Elige cuál es y en qué fecha toca.' : 'Start with their next vaccine. Choose which one and when it’s due.'}
     </p>
     <div className="mt-4 grid grid-cols-2 gap-2">
-      <button type="button" ref={start} onClick={onStart}
+      <button type="button" ref={start} onClick={begin}
         className="min-h-12 rounded-2xl bg-[#204E4A] px-3 py-3 text-[13px] font-extrabold leading-snug text-white hover:bg-[#183D3A] focus-visible:bg-[#E1E53F] focus-visible:text-[#204E4A] focus-visible:underline focus-visible:outline-none">
         {es ? 'Agendar cuidado' : 'Schedule care'}
       </button>

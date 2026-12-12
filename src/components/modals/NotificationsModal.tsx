@@ -148,7 +148,7 @@ export const NotificationsModal = ({
           </button>
         </header>
 
-        {canUsePush && <PushControl lang={lang} variant="panel" />}
+        {canUsePush && <PushControl lang={lang} variant="panel" journey="bell" />}
 
         <nav className="grid grid-cols-2 gap-1 rounded-full bg-[#F0F2EA] p-1.5" aria-label={lang === 'es' ? 'Filtrar avisos' : 'Filter notifications'}>
           <button

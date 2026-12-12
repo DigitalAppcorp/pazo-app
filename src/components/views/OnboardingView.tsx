@@ -5,6 +5,7 @@ import { IconCat, IconDog, IconRabbit, IconBird, IconPaw } from '../icons/PazoIc
 import { useAuth } from '../../context/AuthContext'
 import { createPetProfile } from '../../services/petService'
 import { requestSignupPushPermission } from '../../features/push/pushService'
+import { socialExitActive, leaveSocialBrowser } from '../../features/push/socialBrowserExit'
 import { PostalCodeField } from '../../features/vigilante/PrivateDetailsFields'
 import { isValidPostalCode } from '../../features/vigilante/privateDetails'
 import { saveHouseholdPostalCode } from '../../features/vigilante/privateDetailsService'
@@ -87,6 +88,7 @@ export const OnboardingView = ({
   const currentReturnTip = returnTip?.owner === user?.id ? returnTip : null
   const [isSigningUp, setIsSigningUp] = useState(false)
   const [awaitingEmailConfirmation, setAwaitingEmailConfirmation] = useState(false)
+  const [inSocialBrowser] = useState(socialExitActive)
 
   const [petName, setPetName] = useState('')
   const [petSpecies, setPetSpecies] = useState<Species>('gato')
@@ -318,12 +320,12 @@ export const OnboardingView = ({
           </button>
 
           <div className="shrink-0 space-y-1.5 pb-0">
-            <button type="button" onClick={() => {observePrereg('signup_cta');setStep('A02')}}
+            <button type="button" onClick={() => {observePrereg('signup_cta');leaveSocialBrowser('signup', () => setStep('A02'))}}
               className="flex min-h-11 w-full items-center justify-center rounded-full bg-[#E1E53F] px-4 py-2.5 text-[17px] font-extrabold text-[#204E4A] shadow-[0_7px_20px_rgba(225,229,63,0.28)] transition-colors hover:bg-[#EDF150] focus-visible:bg-[#EDF150]">
               {lang === 'es' ? 'Comenzar' : 'Get started'}
             </button>
             <div className="flex gap-2">
-              <button type="button" onClick={onSkipToLogin}
+              <button type="button" onClick={() => leaveSocialBrowser('login', onSkipToLogin)}
                 className="min-h-11 min-w-0 flex-1 rounded-full bg-white px-3 py-2.5 text-[clamp(12px,3.4vw,15px)] font-extrabold text-[#204E4A] shadow-[0_4px_14px_rgba(32,78,74,0.055)] hover:bg-[#F0F2E8] focus-visible:bg-[#E1E53F]/40">
                 {lang === 'es' ? 'Ya tengo una cuenta' : 'I already have an account'}
               </button>
@@ -369,9 +371,14 @@ export const OnboardingView = ({
                   {lang === 'es' ? 'Revisa tu correo' : 'Check your email'}
                 </h3>
                 <p className="text-xs text-[#5C7470] leading-relaxed">
-                  {lang === 'es'
-                    ? 'Si tu dirección puede registrarse, recibirás un enlace de confirmación. Confirma tu correo y después inicia sesión para agregar tu mascota.'
-                    : 'If your address can be registered, you will receive a confirmation link. Confirm your email, then sign in to add your pet.'}
+                  {inSocialBrowser
+                    // Inside Instagram/Facebook the email link is the way out: it opens the normal browser signed in.
+                    ? (lang === 'es'
+                      ? 'Si tu dirección puede registrarse, recibirás un enlace de confirmación. Abre el enlace del correo: PAZO se abrirá con tu cuenta lista para agregar a tu mascota.'
+                      : 'If your address can be registered, you will receive a confirmation link. Open the link in the email: PAZO will open with your account ready to add your pet.')
+                    : (lang === 'es'
+                      ? 'Si tu dirección puede registrarse, recibirás un enlace de confirmación. Confirma tu correo y después inicia sesión para agregar tu mascota.'
+                      : 'If your address can be registered, you will receive a confirmation link. Confirm your email, then sign in to add your pet.')}
                 </p>
                 <p className="rounded-2xl bg-[#E1E53F]/35 px-3 py-2.5 text-[13px] leading-snug text-[#204E4A]">
                   <strong className="font-extrabold">{lang === 'es' ? '¿No lo ves? ' : "Can't find it? "}</strong>
@@ -380,10 +387,13 @@ export const OnboardingView = ({
                     : 'Check your spam or junk folder. On Gmail, also look in Promotions. It can take a few minutes.'}
                 </p>
                 <ResendConfirmationButton email={email} lang={lang} />
+                {/* Signing in here would keep the person inside Instagram/Facebook, where alerts cannot arrive. */}
+                {!inSocialBrowser && (
                 <button type="button" onClick={onSkipToLogin}
                   className="w-full bg-[#204E4A] text-white rounded-full py-3 text-xs font-extrabold cursor-pointer">
                   {lang === 'es' ? 'Ya confirmé: iniciar sesión' : 'Confirmed: sign in'}
                 </button>
+                )}
                 <button type="button" onClick={() => setAwaitingEmailConfirmation(false)}
                   className="w-full text-xs font-bold text-[#5C7470] underline cursor-pointer">
                   {lang === 'es' ? 'Usar otro correo' : 'Use another email'}

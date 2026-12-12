@@ -44,6 +44,45 @@ Se guardan categorías cerradas, no el texto del navegador, el modelo del teléf
 
 **Decisión del PO pendiente:** aprobar el texto nuevo del aviso de privacidad y el encendido.
 
+### Estado del paso 1 (11-dic-2026): candidato programado en rama, sin publicar
+
+**Aviso aprobado por el PO el 11-dic-2026**, palabra por palabra: «Apruebo el texto del aviso "Cómo llegan los avisos a tu teléfono" y respetar el interruptor de medición y GPC».
+
+Programado en la rama `claude/pazo-welcome-messages-uay39x`. Todo empieza **apagado**: puerta SQL `push_journey_private.collection_gate` y flag `VITE_PAZO_PUSH_JOURNEY_ENABLED`.
+
+- **Base de datos:** migración `20261211120000_pazo_push_journey.sql`. Tabla privada `push_journey_private.steps`, una fila por cuenta y resultado, con primera y última fecha y número de veces. Lista cerrada de pasos. Se borra con la cuenta y al retirar la medición. El paso del alta llega por los metadatos de Auth y se retira al momento. Administración lee totales (`pazo_admin_push_journey_summary`) y el estado por cuenta, añadido a la proyección de Usuarios.
+- **App:** `src/features/push/pushJourney.ts` y `pushJourneyCore.ts`. Registra la categoría del navegador al registrarse con correo, la respuesta al permiso del alta, el estado de los avisos en cada dispositivo con la sesión iniciada, la oferta en agenda, mascota perdida y campana, y la sugerencia del primer cuidado. No envía nada con GPC, con la exclusión de medición ni con el flag apagado.
+- **Administración:** tarjeta «¿Dónde se pierden los avisos?» en Resumen y línea «Avisos · …» en cada cuenta de Usuarios.
+- **Aviso:** sección ES/EN añadida a `legalCopy.ts` con el texto aprobado. La frase «Vigente desde…» se añade con la fecha real al publicar. Inventario de datos actualizado.
+- **Pruebas:** PostgreSQL desechable con cuentas sintéticas (`supabase/tests/push-journey-pg17.sql`, añadida al workflow `first-utility`): puerta apagada, privilegios, metadatos retirados, categorías cerradas, mascota ajena, cuentas sin confirmar o anónimas, QA fuera de cifras, retirada y borrado. Pruebas unitarias en `pushJourney.test.mjs`. `tsc`, `vite build` y `test:governance` en verde.
+
+**Para publicar (necesita el GO del PO):** instalar la migración una sola vez con `apply_migration`, sin `db push`; publicar la app con el aviso fechado; encender la puerta SQL y el flag. Después, observar en un teléfono real que aparece la fila del dispositivo.
+
+### Borrador del aviso de privacidad (11-dic-2026, aprobado tal cual)
+
+Nueva sección del aviso, en español e inglés. La fecha se pone al publicar.
+
+> **Cómo llegan los avisos a tu teléfono**
+>
+> Para entender por qué los avisos no llegan a algunos teléfonos, mejorar PAZO y medir nuestras campañas, guardamos con tu cuenta, y con tu mascota cuando corresponde, la fecha y el resultado de estos pasos: el tipo de navegador en el que estabas cuando PAZO te ofreció los avisos (dentro de Instagram o Facebook, iPhone sin PAZO instalado, navegador sin avisos, avisos bloqueados o navegador compatible); si viste la oferta de avisos y qué elegiste; si tu teléfono dio el permiso y si la activación funcionó; si pasaste del navegador de una red social a tu navegador habitual; y si viste la sugerencia del primer cuidado y qué elegiste. Solo guardamos esas categorías: no guardamos el nombre ni la versión de tu navegador, el modelo de tu teléfono, tu dirección IP ni lo que escribes. Estos datos se conservan mientras exista tu cuenta y se borran al eliminarla. Solo Administración puede verlos y no los enviamos a Meta ni a otros terceros. Los respaldos siguen sus propios ciclos. Respetamos tu control de medición y la señal Global Privacy Control: si los usas, no registramos estos pasos. Vigente desde [fecha de publicación].
+
+> **How alerts reach your phone**
+>
+> To understand why alerts do not reach some phones, improve PAZO and measure our campaigns, we keep with your account, and with your pet where relevant, the date and outcome of these steps: the type of browser you were in when PAZO offered alerts (inside Instagram or Facebook, iPhone without PAZO installed, browser without alerts, alerts blocked or compatible browser); whether you saw the alerts offer and what you chose; whether your phone granted permission and whether activation worked; whether you moved from a social app’s browser to your usual browser; and whether you saw the first care suggestion and what you chose. We only keep those categories: we do not keep your browser’s name or version, your phone model, your IP address or what you type. This data is kept while your account exists and deleted when you delete it. Only Administration can see it and we do not send it to Meta or other third parties. Backups follow their own cycles. We respect your measurement control and the Global Privacy Control signal: if you use them, we do not record these steps. Effective from [publication date].
+
+**Preguntas para el PO en este borrador:**
+1. Respetar el control de medición y GPC, como el resto de mediciones de PAZO. Recomendado: sí. Cuesta poco, mantiene la coherencia con el resto del aviso y quienes lo usan son muy pocos.
+2. Lo que se guarda sigue siendo exactamente la lista de categorías de arriba. Cualquier dato nuevo después exige otro cambio del aviso.
+
+
+### Publicación (12-dic-2026 UTC) — GO del PO
+
+El PO dio el OK el 11-dic-2026, a través de otra sesión y con su Allow: «publicar todas las mejoras de avisos ya, aunque no se hayan probado en un teléfono real».
+
+- **Base de datos:** migración instalada una sola vez con `apply_migration`, fuente `20261211120000` → hospedada `20261212001221`. Comprobado tras instalar: puerta apagada, 0 filas, 2 disparadores, extensión de Usuarios presente, `anon` sin ejecución y `authenticated` sin lectura directa de la tabla. Después se encendió la puerta, el 2026-12-12 00:12:39 UTC.
+- **App:** fusionada en `main` con el aviso vigente desde el 11-dic-2026 y los tres interruptores encendidos por defecto. **Falta desplegarla en Vercel.** Esta sesión no tiene acceso a Vercel, y el despliegue automático desde GitHub está desactivado. Mientras no se despliegue, no se registra nada, porque la app actual no llama a la medición.
+- **Después de desplegar:** abrir PAZO en un teléfono con la sesión iniciada y comprobar que aparece la fila `device`. Probar el salto con Instagram y Facebook en Android y en iPhone, y mirar `social_exit` en Administración.
+
 ## Paso 2 — Sacar a la gente del navegador de Meta sin botones nuevos
 
 **Ataca la causa 1.**
@@ -104,6 +143,32 @@ Falta comprobar en teléfonos físicos qué navegador usa cada app de correo. En
 
 **Cómo sabremos que funciona:** sube la proporción de «listo para activar → suscripción creada».
 
+### Estado de los pasos 2 a 4 (11-dic-2026): candidato programado en rama, sin publicar
+
+Pedido del PO (11-dic-2026): «quiero que le dé a toda la mejora que planee». Programado en la rama `claude/pazo-welcome-messages-uay39x`. **Nada está publicado** y cada parte nueva tiene su propio interruptor, apagado.
+
+**Paso 2 — salir de Meta sin botones nuevos** (`VITE_PAZO_SOCIAL_EXIT_ENABLED`):
+- **Capa 1:** dentro de Instagram, Facebook o una app parecida, los toques que ya existen («Comenzar» y «Ya tengo una cuenta») piden al teléfono abrir la misma dirección en Chrome (Android, `intent://`) o Safari (iPhone, `x-safari-https://`). La dirección conserva el código de campaña y lleva el marcador `pazo_go=signup|login`. En el otro navegador, PAZO abre directo el formulario de registro o el inicio de sesión, retira el marcador de la barra y **no cuenta una segunda visita de campaña**. Si a los 1,4 s la página sigue visible dentro de Meta, el mismo toque sigue ahí sin mensajes; el intento no se repite en esa pestaña. Código: `src/features/push/socialExitCore.ts` y `socialBrowserExit.ts`.
+- **Capa 2:** dentro de Meta, «Revisa tu correo» dice «Abre el enlace del correo: PAZO se abrirá con tu cuenta lista para agregar a tu mascota» y no muestra «Ya confirmé: iniciar sesión». Va con el mismo interruptor. Fuera de Meta, nada cambia.
+- **Capa 3:** sin cambios: la tarjeta de instalar ya existente. En iPhone ahora añade «los avisos solo llegan si abres PAZO desde ese ícono».
+- **Capa 4:** el aviso dentro de Meta dice «Toca ··· arriba a la derecha y elige «Abrir en el navegador»». Solo aparece donde ya aparecía (agenda, mascota perdida, campana). Es solo texto y no tiene interruptor.
+- **Medición:** nuevo paso `social_exit` (`opened` / `stayed`). Lo cubre el texto ya aprobado. Administración lo ve en «Salto automático desde Instagram o Facebook».
+
+**Pasos 3 y 4 — ofrecer los avisos cuando sí pueden llegar** (`VITE_PAZO_ALERTS_HOME_OFFER_ENABLED`):
+- **Tarjeta única de avisos** (`AlertsHomeOffer.tsx`) en la pestaña de la mascota. Aparece cuando los avisos pueden activarse con un toque en ese teléfono: PAZO abierto desde el ícono del iPhone, o Chrome/Safari tras salir de Meta. El permiso nunca respondido, no apagados ahí, el servidor de avisos encendido y ninguna otra tarjeta de primer uso visible. Se recuerda **por teléfono**: un «Ahora no» en otro teléfono no la oculta. Tras responder, no vuelve. Botones: «Activar avisos» y «Ahora no», el mismo patrón que la tarjeta del primer cuidado.
+- **Avisos bloqueados:** en vez de «Actívalos en los ajustes», PAZO dice dónde tocar según el teléfono: iPhone (Ajustes → Notificaciones → PAZO), app instalada en Android (ícono → Información de la app → Notificaciones) o navegador (ícono junto a la dirección → Permisos). Ahora también aparece en agenda, mascota perdida y campana, no solo en la campana.
+- **Medición:** la oferta `home` entra en la tarjeta de Administración como «Oferta de avisos · Tarjeta única».
+
+**Dibujos de instalar en iPhone (paso 3), hechos el 11-dic-2026 a pedido del PO («que ya esté todo listo»):** `IphoneInstallSteps.tsx` muestra tres pasos dibujados, cada uno con su texto: Compartir, «Añadir a pantalla de inicio» y abrir PAZO desde el ícono. Usa superficies, sin contornos. Aparecen junto a la oferta de avisos en iPhone sin instalar (agenda, mascota perdida y campana) y en «Cómo instalar» de la tarjeta de instalación cuando es Safari en iPhone. Revisados en captura; falta verlos en un iPhone real.
+
+**No hecho y por qué:** el paso 5 depende de los datos del paso 1 y el paso 6 espera al umbral.
+
+**Pruebas:** `test:push` 57/57, PostgreSQL desechable `push-journey-pg17.sql` PASS con los pasos nuevos, `tsc -b`, `vite build`, `test:governance`, `test:closure`, `test:marketing`, `test:first-use`, `test:pwa` y otras suites en verde. El lint no tiene errores nuevos; los de `App.tsx` y `OnboardingView.tsx` ya estaban.
+
+**Sin probar, imprescindible antes de encender el paso 2:** el salto en teléfonos reales con Instagram y Facebook, en Android y en iPhone. Hay que ver si Chrome o Safari se abren, si el registro sigue en el punto correcto y si la página de Meta queda intacta cuando el salto falla. `intent://` y `x-safari-https://` dependen de cada app y versión. Si una combinación falla, la capa 1 sigue sola en el sitio, pero la medición `stayed` lo dirá.
+
+**Para publicar (necesita el GO del PO):** primero el paso 1 (migración, aviso fechado, puerta y flag). Después, encender `VITE_PAZO_SOCIAL_EXIT_ENABLED` y `VITE_PAZO_ALERTS_HOME_OFFER_ENABLED`, por separado si se prefiere. Apagar uno no afecta al otro.
+
 ## Paso 5 — Entender por qué nadie crea cuidados
 
 Hay 12 mascotas y 0 cuidados, aunque la sugerencia del primer cuidado está publicada. Sin cuidados no hay recordatorios, y sin recordatorios no hay razón para volver.
@@ -135,3 +200,5 @@ Hasta que más cuentas tengan avisos, no se encienden:
 | 2026-12-08 | Hoja creada a pedido del PO. Propuesta sin GO y sin código. |
 | 2026-12-08 | El PO decidió: medición del paso 1 permanente e identificada por cuenta y mascota (no 14 días), y salida del navegador de Meta sin botones nuevos. De acuerdo con el resto. |
 | 2026-12-08 | El PO pidió resolver el caso en que Meta no deje abrir el navegador. Plan por capas en el paso 2, sin botones nuevos. Aún sin GO para unir a `main` ni empezar el paso 1. |
+| 2026-12-11 | El PO ordenó empezar el plan. Paso 1: borrador del aviso de privacidad ES/EN para su aprobación. Sin código ni recogida hasta aprobarlo. |
+| 2026-12-11 | El PO aprobó el aviso y el respeto del control de medición y GPC. Paso 1 programado y probado en rama, apagado y sin publicar. Falta el GO de publicación. |

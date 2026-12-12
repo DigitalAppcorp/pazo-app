@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { IphoneInstallSteps } from '../pwa/components/IphoneInstallSteps'
 import {
   disablePush,
   enablePush,
@@ -9,7 +10,10 @@ import {
   saveReturnTipPreference,
   type PushPreferences,
 } from './pushService'
-import type { PushEnvironment } from './pushSupport'
+import { isIos, type PushEnvironment } from './pushSupport'
+import { isPazoStandalone } from '../pwa/installPromptBridge'
+import { blockedAlertsHelp, socialBrowserHelp } from './pushHelpCopy'
+import { recordPushJourney, type JourneyOfferContext } from './pushJourney'
 
 interface PushControlProps {
   lang: 'es' | 'en'
@@ -17,6 +21,10 @@ interface PushControlProps {
   variant: 'panel' | 'offer'
   /** offer only: why this screen needs alerts, said plainly, for someone who said "not now". */
   reason?: string
+  /** Where the offer appears, for the alerts measurement. */
+  journey?: JourneyOfferContext
+  /** The pet the screen is about, when there is one. */
+  petId?: string
 }
 
 const Bell = () => (
@@ -25,17 +33,20 @@ const Bell = () => (
   </svg>
 )
 
-const Notice = ({ title, text }: { title: string; text: string }) => (
-  <div className="flex items-start gap-3 rounded-[23px] bg-[#F3F6EA] px-3.5 py-3.5">
-    <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-[#204E4A]"><Bell /></span>
-    <span className="min-w-0">
-      <span className="block text-[14px] font-extrabold leading-snug text-[#204E4A]">{title}</span>
-      <span className="mt-1 block text-[13px] leading-relaxed text-[#5C7470]">{text}</span>
-    </span>
+const Notice = ({ title, text, children }: { title: string; text: string; children?: ReactNode }) => (
+  <div className="rounded-[23px] bg-[#F3F6EA] px-3.5 py-3.5">
+    <div className="flex items-start gap-3">
+      <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-[#204E4A]"><Bell /></span>
+      <span className="min-w-0">
+        <span className="block text-[14px] font-extrabold leading-snug text-[#204E4A]">{title}</span>
+        <span className="mt-1 block text-[13px] leading-relaxed text-[#5C7470]">{text}</span>
+      </span>
+    </div>
+    {children}
   </div>
 )
 
-export const PushControl = ({ lang, variant, reason }: PushControlProps) => {
+export const PushControl = ({ lang, variant, reason, journey, petId }: PushControlProps) => {
   const es = lang === 'es'
   const [environment, setEnvironment] = useState<PushEnvironment>(() => readPushEnvironment())
   const [active, setActive] = useState<boolean | null>(null)
@@ -62,6 +73,11 @@ export const PushControl = ({ lang, variant, reason }: PushControlProps) => {
     return () => { alive = false }
   }, [active, variant])
 
+  const offerVisible = active === false && enabled && environment === 'available'
+  useEffect(() => {
+    if (offerVisible && journey) recordPushJourney({ step: 'offer', context: journey, outcome: 'shown', petId })
+  }, [offerVisible, journey, petId])
+
   const tipsLabel = es ? 'Consejos de PAZO' : 'PAZO tips'
   const toggleTips = () => {
     if (!preferences?.returnAvailable || savingTips) return
@@ -81,19 +97,22 @@ export const PushControl = ({ lang, variant, reason }: PushControlProps) => {
   if (environment === 'unsupported' || active === null) return tipsControl
 
   if (environment === 'in-app-browser') {
-    return <><Notice
-      title={es ? 'Abre PAZO en tu navegador' : 'Open PAZO in your browser'}
-      text={es ? 'Aquí no llegan avisos. Ábrelo en Safari o Chrome.' : 'Alerts cannot reach you here. Open it in Safari or Chrome.'} />{tipsControl}</>
+    return <><Notice {...socialBrowserHelp(lang)} />{tipsControl}</>
   }
   if (environment === 'ios-needs-install') {
+    // Step 3: on iPhone, installing comes first; the drawn steps sit with the alerts offer.
     return <><Notice
       title={es ? 'Recibe avisos en tu iPhone' : 'Get alerts on your iPhone'}
-      text={es ? 'En Safari: Compartir → Añadir a pantalla de inicio. Luego abre PAZO desde ahí.' : 'In Safari: Share → Add to Home Screen. Then open PAZO from there.'} />{tipsControl}</>
+      text={es ? 'En iPhone, los avisos llegan cuando abres PAZO desde su ícono. Así se instala:' : 'On iPhone, alerts arrive when you open PAZO from its icon. Here is how to install it:'}>
+      <IphoneInstallSteps lang={lang} className="mt-3" />
+    </Notice>{tipsControl}</>
   }
   if (environment === 'denied') {
-    return variant === 'panel' ? <><Notice
-      title={es ? 'Avisos bloqueados' : 'Alerts are blocked'}
-      text={es ? 'Actívalos en los ajustes de tu teléfono.' : 'Turn them on in your phone settings.'} />{tipsControl}</> : null
+    // Step 4: where the alerts would help, say exactly how to unblock them on this phone.
+    return <><Notice {...blockedAlertsHelp(lang, {
+      ios: isIos(navigator.userAgent, navigator.platform, navigator.maxTouchPoints),
+      installed: isPazoStandalone(),
+    })} />{tipsControl}</>
   }
   if (!enabled) return tipsControl
 
@@ -101,7 +120,10 @@ export const PushControl = ({ lang, variant, reason }: PushControlProps) => {
     setBusy(true)
     setFailed(false)
     // Runs inside the tap: iOS only shows the permission prompt in response to one.
-    const result = await enablePush(lang)
+    const pending = enablePush(lang)
+    if (journey) recordPushJourney({ step: 'offer', context: journey, outcome: 'tapped', petId })
+    const result = await pending
+    if (journey) recordPushJourney({ step: 'offer', context: journey, outcome: result, petId })
     setBusy(false)
     setEnvironment(readPushEnvironment())
     if (result === 'active') setActive(true)

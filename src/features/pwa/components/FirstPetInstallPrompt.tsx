@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { PazoStateIllustration } from '../../illustrations/PazoStateIllustration'
+import { IphoneInstallSteps } from './IphoneInstallSteps'
 import { readPazoInstallState, subscribePazoInstall, takePazoInstallPrompt } from '../installPromptBridge'
 
 const dismissedKey = 'pazo_first_pet_install_dismissed'
@@ -8,16 +9,21 @@ function wasDismissed() {
   try { return window.localStorage.getItem(dismissedKey) === '1' } catch { return false }
 }
 
-function manualSteps(es: boolean) {
+function browserKind() {
   const ua = navigator.userAgent
   const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   const embedded = /FBAN|FBAV|Instagram|TikTok|\bwv\b/i.test(ua) || (ios && !/Safari|CriOS|FxiOS/i.test(ua))
+  return { ios, embedded }
+}
+
+function manualSteps(es: boolean) {
+  const { ios, embedded } = browserKind()
   if (embedded) return es
     ? `En el menú de este navegador, elige «Abrir en el navegador» y continúa en ${ios ? 'Safari' : 'Chrome'}.`
     : `From this browser's menu, choose “Open in browser” and continue in ${ios ? 'Safari' : 'Chrome'}.`
   if (ios) return es
-    ? 'En Safari, toca Compartir y elige «Añadir a pantalla de inicio».'
-    : 'In Safari, tap Share, then choose “Add to Home Screen.”'
+    ? 'En Safari, toca Compartir y elige «Añadir a pantalla de inicio». En iPhone, los avisos solo llegan si abres PAZO desde ese ícono.'
+    : 'In Safari, tap Share, then choose “Add to Home Screen.” On iPhone, alerts only arrive when you open PAZO from that icon.'
   return es
     ? 'Abre PAZO en Chrome y busca «Instalar aplicación» o «Añadir a pantalla de inicio» en el menú.'
     : 'Open PAZO in Chrome and look for “Install app” or “Add to Home screen” in the menu.'
@@ -28,6 +34,8 @@ export function FirstPetInstallPrompt({ lang, onDismiss }: { lang: 'es' | 'en'; 
   const [state, setState] = useState(readPazoInstallState)
   const [dismissed] = useState(wasDismissed)
   const [showSteps, setShowSteps] = useState(false)
+  // iPhone in Safari (not inside another app): the drawn install steps.
+  const [iosDrawn] = useState(() => { const kind = browserKind(); return kind.ios && !kind.embedded })
   const [opening, setOpening] = useState(false)
   const primary = useRef<HTMLButtonElement>(null)
   const inFlight = useRef(false)
@@ -89,7 +97,12 @@ export function FirstPetInstallPrompt({ lang, onDismiss }: { lang: 'es' | 'en'; 
         </div>
         <PazoStateIllustration kind="welcome" />
       </div>
-      {showSteps && <p role="status" className="mt-3 rounded-xl bg-[#F3F6EE] p-3 text-[13px] leading-relaxed text-[#315B55]">{manualSteps(es)}</p>}
+      {showSteps && (iosDrawn
+        ? <div role="status" className="mt-3 rounded-xl bg-[#F3F6EE] p-3">
+          <IphoneInstallSteps lang={lang} />
+          <p className="mt-2.5 text-[13px] leading-relaxed text-[#315B55]">{es ? 'En iPhone, los avisos solo llegan si abres PAZO desde ese ícono.' : 'On iPhone, alerts only arrive when you open PAZO from that icon.'}</p>
+        </div>
+        : <p role="status" className="mt-3 rounded-xl bg-[#F3F6EE] p-3 text-[13px] leading-relaxed text-[#315B55]">{manualSteps(es)}</p>)}
       <div className="mt-4 grid grid-cols-2 gap-2">
         <button type="button" ref={primary} disabled={opening} onClick={() => { void install() }}
           aria-expanded={state.pending || opening ? undefined : showSteps}

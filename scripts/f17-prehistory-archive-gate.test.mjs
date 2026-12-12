@@ -12,7 +12,7 @@ const marketing=JSON.parse(readFileSync(new URL('../docs/evidence/marketing-e2e-
 const pendingMarketing=[...new Set([...marketing.records,...(marketing.pendingRecords??[]),...(marketing.installedRecords??[])].map(r=>r.version))]
 const intelligence=JSON.parse(readFileSync(new URL('docs/product-intelligence/PREPARED_MIGRATIONS.json',root),'utf8'))
 const directedAds2Expansion=['20261103130000'] // Reviewed new Ads2 allowlist migration, not a historical hosted source.
-const pendingReengagement=['20261108130000','20261108131000','20261108132000'] // Candidates for the joint release, gates default off.
+const pendingReengagement=['20261108130000','20261108131000','20261108132000','20261211120000'] // Reattraction candidates, gates default off; 20261211120000 = alerts roadmap step 1, not installed, GO reserved.
 const pendingTestAccounts=['20261109090000'] // PO order 8-nov-2026: test accounts out of the figures; directed install only.
 const pendingConfirmation=['20261106090005'] // Auth reminder candidate; not installed in hosted Supabase.
 // PO GO 3-nov-2026 (Vigilante, installed OFF): six directed additive migrations, see docs/vigilante/VIGILANTE_RELEASE_RUNBOOK.md.

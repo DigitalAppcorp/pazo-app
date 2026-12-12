@@ -5,6 +5,13 @@ Antes de tocar registro, avisos push, cuidados o el panel de Usuarios/Mascotas, 
 **Mejora pendiente y en desarrollo (8-dic-2026): bienvenida entre mascotas.** Antes de programarla, leer [docs/reatraccion/MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md](docs/reatraccion/MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md): idea del PO y sugerencia aprobada tal cual. Solo diseño; sin GO no hay código ni publicación.
 
 ---
+## Producción — dónde se pierden los avisos y pasos 2–4 (12-dic-2026 UTC)
+
+GO del PO en chat (11-dic-2026, enviado con su Allow desde otra sesión): «publicar todas las mejoras de avisos ya, aunque no se hayan probado en un teléfono real». SQL instalado **una vez** con `apply_migration`: fuente `20261211120000` → hospedada `20261212001221`. **No reinstalar ni ejecutar `db push` global.** Puerta `push_journey_private.collection_gate` encendida el 2026-12-12 00:12:39 UTC. Apagar la medición: `update push_journey_private.collection_gate set enabled=false`.
+
+App: en `main`, los tres interruptores están **encendidos por defecto** (`VITE_PAZO_PUSH_JOURNEY_ENABLED`, `VITE_PAZO_SOCIAL_EXIT_ENABLED` y `VITE_PAZO_ALERTS_HOME_OFFER_ENABLED`; se apagan con `=false` en Vercel y un nuevo despliegue). El aviso «Cómo llegan los avisos a tu teléfono» está vigente desde el 11-dic-2026. **El despliegue en Vercel quedó pendiente:** esta sesión no tenía acceso a Vercel (`git.deploymentEnabled=false`). Hasta que se publique, producción no registra nada ni hace el salto. **NOT_TESTED: el salto desde Instagram y Facebook en teléfonos reales, la tarjeta de avisos ni los dibujos en un iPhone.** Si la medición `social_exit` muestra muchos `stayed`, apagar el salto. [Hoja de avisos](docs/reatraccion/HOJA_DE_RUTA_ALCANCE_AVISOS_20261208.md).
+
+---
 ## Producción vigente — avisos push (1-nov-2026 hora local; 2-nov UTC)
 
 GO del PO en chat: «publica y súbelo todo a producción». PR 189, 191, 193 y 195, `main` `eb30e76a`, Vercel `pazo-nlhpew904-digitalapp.vercel.app`. Rollback: `pazo-g4rmzwj2u-digitalapp.vercel.app` (sin marcar leídos al cerrar), `pazo-8bqn98ij5-digitalapp.vercel.app` (sin avisos a administración) o `pazo-n3p7ht7p8-digitalapp.vercel.app` (sin push).

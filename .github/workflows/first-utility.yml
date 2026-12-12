@@ -49,6 +49,10 @@ jobs:
         run: |
           createdb --maintenance-db=postgres pazo_test_account_marking_test
           psql -X -d pazo_test_account_marking_test -f supabase/tests/test-account-marking-pg17.sql
+      - name: Verify where alerts get lost (push journey) in a disposable database
+        run: |
+          createdb --maintenance-db=postgres pazo_push_journey_test
+          psql -X -d pazo_push_journey_test -f supabase/tests/push-journey-pg17.sql
   utility-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 12
