@@ -135,6 +135,8 @@ export function AdminPaypalLiveConsole({
 }) {
   const t = (es: string, en: string) => (lang === 'es' ? es : en)
   const [section, setSection] = useState<Section>('summary')
+  // One refresh for the whole summary: it also rereads the Live ledger.
+  const [ledgerRevision, setLedgerRevision] = useState(0)
   const [data, setData] = useState<Snapshot | null>(null)
   const [failed, setFailed] = useState(false)
   const [reading, setReading] = useState(true)
@@ -299,11 +301,11 @@ export function AdminPaypalLiveConsole({
     }
   }
   const tile = (label: string, value: string | number) => (
-    <div key={label} className="min-w-0 rounded-[21px] bg-[#F1F4E9] p-4">
+    <div key={label} className="min-w-0 rounded-[18px] bg-[#F1F4E9] p-3 sm:rounded-[21px] sm:p-4">
       <p className="text-xs font-semibold text-[#5C7470]">{label}</p>
       <p
         data-pazo-live-metric={label}
-        className="mt-2 text-xl font-black [word-break:normal] [overflow-wrap:normal] sm:text-2xl"
+        className="mt-1 text-lg font-black [word-break:normal] [overflow-wrap:normal] sm:mt-2 sm:text-2xl"
       >
         {value}
       </p>
@@ -340,7 +342,7 @@ export function AdminPaypalLiveConsole({
       </header>
       <nav
         aria-label={t('Secciones PayPal Live', 'PayPal Live sections')}
-        className="grid grid-cols-2 gap-2 lg:grid-cols-3"
+        className="flex min-w-0 max-w-full snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0"
       >
         {sections.map(([key, es, en]) => (
           <button
@@ -349,7 +351,7 @@ export function AdminPaypalLiveConsole({
             aria-pressed={section === key}
             onClick={() => setSection(key)}
             className={
-              'min-h-12 rounded-2xl px-3 py-3 text-left text-xs font-bold focus-visible:bg-[#E1E53F] ' +
+              'min-h-12 shrink-0 snap-start whitespace-nowrap rounded-2xl px-4 py-3 text-left text-xs font-bold focus-visible:bg-[#E1E53F] lg:whitespace-normal lg:px-3 ' +
               (section === key
                 ? 'bg-[#204E4A] text-white'
                 : 'bg-white text-[#204E4A]')
@@ -386,7 +388,7 @@ export function AdminPaypalLiveConsole({
             <h4 className="font-black">
               {t('Estado operativo', 'Operational status')}
             </h4>
-            <div className="mt-4 grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:gap-3 lg:grid-cols-3">
               {tile(
                 t('Merchant conectado', 'Merchant connected'),
                 credentialsChecked
@@ -424,7 +426,7 @@ export function AdminPaypalLiveConsole({
               )}
             </div>
           </section>
-          <AdminLiveFinanceSummary lang={lang} />
+          <AdminLiveFinanceSummary key={ledgerRevision} lang={lang} hideRefresh />
         </>
       )}
       {section === 'controls' && (
@@ -778,6 +780,7 @@ export function AdminPaypalLiveConsole({
         onClick={() => {
           void load()
           onChanged()
+          setLedgerRevision((n) => n + 1)
         }}
       >
         {t('Actualizar estado', 'Refresh status')}

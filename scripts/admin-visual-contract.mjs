@@ -16,6 +16,8 @@ for(const p of ['src/features/marketing/attribution.ts', 'src/features/marketing
 for(const p of ['src/components/views/HomeView.tsx','src/components/views/PublicProfileView.tsx','src/features/moderation/ModerationAccess.tsx','src/services/careService.ts','src/services/petService.ts','src/services/rescueService.ts','src/types/pazo.ts'])allowed.add(p)
 // PO OK 12-dic-2026 (direct admin entry and phone bottom bar), covered by adminDashboard.test.mjs.
 allowed.add('src/components/HeaderBar.tsx')
+// PO OK 12-dic-2026 («Sí, los tres»): PayPal presentation only (sliding tabs, compact tiles, one refresh); payment logic untouched.
+for(const p of ['src/features/admin/components/AdminPaypalLiveConsole.tsx','src/features/admin/components/AdminLiveFinanceSummary.tsx'])allowed.add(p)
 // PO-authorized privacy notice change for the one-time Auth confirmation reminder.
 allowed.add('src/features/legal/legalCopy.test.mjs')
 const paths=execFileSync('git',['ls-tree','-r','--name-only',base],{encoding:'utf8'}).trim().split('\n').filter(p=>p.startsWith('src/')&&!allowed.has(p)||p.startsWith('supabase/migrations/')||p.startsWith('supabase/functions/')&&!allowed.has(p))
@@ -31,6 +33,8 @@ const expectedResponsiveTest=released(responsiveTest).replace("assert.ok(board.i
  .replace("const access=read('src/features/moderation/ModerationAccess.tsx')\n","const access=read('src/features/moderation/ModerationAccess.tsx')\nconst entry=read('src/features/admin/components/AdminEntry.tsx')\n")
  .replace(` assert.ok(access.includes("onOpenReports={allowed?()=>setScreen('reports'):undefined}"))\n`,` assert.ok(entry.includes('onOpenReports={canModerate?'),'The single panel owner keeps reports for moderators only')\n assert.ok(access.includes('onClick={openAdminPanel}'),'The «Mi mascota» card opens the same panel')\n`)
  .replace(" assert.ok(access.includes('<AdminDashboard'))"," assert.ok(entry.includes('<AdminDashboard'))")
+ // PO OK 12-dic-2026 («Sí, los tres»): account rows moved to AdminAccountBrowser.
+ .replace(" assert.ok(board.includes('active_days_30'))\n",` assert.ok(read('src/features/admin/components/AdminAccountBrowser.tsx').includes('active_days_30'),'Account rows still show active days')\n`)
  .replace(` assert.ok(access.includes("onOpenReports={allowed?()=>setScreen('reports'):undefined}"),'Reports action only for moderators')\n`,` assert.ok(entry.includes('onOpenReports={canModerate?'),'Reports action only for moderators')\n assert.ok(board.includes('pazo-admin-bottom-nav')&&board.includes("mobileShortcuts:Section[]=['summary','users','pets','support']"),'Phones get a bottom bar with the most used sections and «Más»')\n`)
 assert.equal(hash(read(responsiveTest)),hash(expectedResponsiveTest),'Only the obsolete clipped-tabs assertion may change')
 const marketingTest='src/features/admin/testing/adminMarketingDashboard.test.mjs'

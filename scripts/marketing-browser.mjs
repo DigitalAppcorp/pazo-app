@@ -80,6 +80,8 @@ async function remote(path,method,headers,body){
  if(path.includes('/rpc/pazo_admin_visual_summary_v1'))return Response.json({code:'SYNTHETIC_VISUAL_SUMMARY_FAILURE'},{status:503})
  if(path.includes('/rpc/pazo_admin_behavior_summary_v1'))return Response.json({code:'SYNTHETIC_BEHAVIOR_SUMMARY_FAILURE'},{status:503})
  if(path.includes('/rpc/pazo_admin_users')||path.includes('/rpc/pazo_admin_experiments'))return Response.json([])
+ // «Requiere atención» reads fail here too; the summary must stay usable without them.
+ if(path.includes('/rest/v1/pazo_support_tickets')||path.includes('/rpc/pazo_vigilante_inbox'))return Response.json({code:'SYNTHETIC_ATTENTION_FAILURE'},{status:503})
  throw Error('Unexpected synthetic route '+path)
 }
 // A local-only HTTP bridge lets browser requests use the true service code and

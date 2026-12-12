@@ -13,11 +13,14 @@ import { InfoTip,PulseTile,RankBars } from './AdminClarity'
 import {AdminSignupReadout} from './AdminSignupReadout'
 import {AdminPwaInstallationCounts} from './AdminPwaInstallationCounts'
 import {AdminPushJourney} from './AdminPushJourney'
+import {AdminAttention} from './AdminAttention'
+import {AdminFold} from './AdminFold'
+import {AdminAccountBrowser} from './AdminAccountBrowser'
+import {AdminPetBrowser} from './AdminPetBrowser'
 import {pushJourneyEnabled} from '../../push/pushJourney'
 import {rememberAdminSection} from '../adminRoute'
 import {pushStateLabel} from '../adminPushJourney'
 import {AdminTestAccountToggle} from './AdminTestAccountToggle'
-import { sharedPetUrl } from '../../profile/sharedPetRoute'
 import {
  adminOverview,adminUsers,adminExperiments,adminVoters,adminAudience,
  type AdminOverview,type AdminUser,type AdminExperiment,type AdminVoter,type AdminAudience,
@@ -58,7 +61,6 @@ const periodSections:Section[]=['activity','marketing']
 const n=(number:number)=>number.toLocaleString('es-US')
 const money=(minor:number)=>(minor/100).toLocaleString('es-US',{style:'currency',currency:'USD'})
 const bytes=(value:number)=>value<1048576?Math.round(value/1024)+' KB':(value/1048576).toFixed(1)+' MB'
-const age=(raw:string)=>new Date(raw).toLocaleDateString('es-US',{year:'numeric',month:'short',day:'numeric'})
 const moduleNames:Record<string,string>={feed:'Feed',explore:'Explorar',places:'Lugares',
  communities:'Comunidades',profile:'Perfil',care:'Cuidados',documents:'Documentos',
  notifications:'Avisos',supporter:'Amigo de PAZO'}
@@ -238,14 +240,15 @@ export function AdminDashboard({lang,onClose,onOpenReports,initialSection='summa
        {l('No fue posible cargar las cifras generales.','General figures could not be loaded.')}
        <button type="button" onClick={()=>void refresh()} className="min-h-11 shrink-0 rounded-[12px] bg-white px-4 text-[12px] font-bold hover:bg-[#E1E53F] focus-visible:bg-[#E1E53F]">{l('Reintentar general','Retry general')}</button>
       </div>}
+     {section==='summary'&&<AdminAttention lang={lang} canSeeReports={Boolean(onOpenReports)} onOpen={target=>selectSection(target)}/>}
      {section==='summary'&&<div className="ac-pulse-row">
       <PulseTile icon="users" label={l('Usuarios','Users')} value={overview?n(overview.people.registered):'—'} hint={overview&&overview.people.new_7d>0?'+'+n(overview.people.new_7d)+l(' en 7 días',' in 7 days'):undefined} onOpen={()=>selectSection('users')}/>
       <PulseTile icon="paw" label={l('Mascotas','Pets')} value={overview?n(overview.people.pets):'—'} onOpen={()=>selectSection('pets')}/>
       <PulseTile icon="calendar" label={l('Activos hoy','Active today')} value={overview?n(overview.activity.today):'—'} onOpen={()=>selectSection('activity')}/>
       <PulseTile icon="layers" label={l('Publicaciones','Posts')} value={overview?n(overview.people.posts):'—'} onOpen={()=>selectSection('content')}/>
      </div>}
-     {section==='summary'&&<AdminPwaInstallationCounts lang={lang}/>}
-     {section==='summary'&&pushJourneyEnabled()&&<AdminPushJourney lang={lang}/>}
+     {section==='summary'&&<AdminFold icon="layers" title={l('Instalación de PAZO','PAZO installation')}><AdminPwaInstallationCounts lang={lang}/></AdminFold>}
+     {section==='summary'&&pushJourneyEnabled()&&<AdminFold icon="activity" title={l('¿Dónde se pierden los avisos?','Where are alerts lost?')}><AdminPushJourney lang={lang}/></AdminFold>}
      {(section==='summary'||section==='behavior')&&<ExecutiveAnalytics key={section} lang={lang} view={section==='summary'?'overview':'full'} onOpenMarketing={()=>selectSection('marketing')} onOpenBehavior={()=>selectSection('behavior')}/>}
      {section!=='paypal'&&section!=='marketing'&&section!=='behavior'&&section!=='summary'&&loading&&overviewSections.includes(section)&&<p role="status" className="rounded-2xl bg-white p-5 text-[13px]">{l('Consultando datos…','Loading data…')}</p>}
      {section!=='paypal'&&section!=='marketing'&&section!=='behavior'&&section!=='summary'&&error&&overviewSections.includes(section)&&<div role="alert" className="rounded-[20px] bg-[#F9E7DE] p-4 text-[13px] text-[#823E2D]">
@@ -253,7 +256,7 @@ export function AdminDashboard({lang,onClose,onOpenReports,initialSection='summa
       </div>}
     {overview&&section!=='paypal'&&section!=='marketing'&&section!=='behavior'&&<div className={loading?'pointer-events-none opacity-50':'space-y-4'}>
 
-     {section==='summary'&&<div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
+     {section==='summary'&&<AdminFold icon="chart" title={l('Módulos, ideas y mascotas','Modules, ideas and pets')}><div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
       <div className="min-w-0 xl:col-span-4">
        <DashboardPanel title={l('Módulos más usados','Most used modules')} action={()=>selectSection('activity')}
         info={l('Cuentas únicas por módulo en los últimos 30 días. No representa sesiones ni tiempo conectado.','Unique accounts per module over the last 30 days. Not sessions or time spent.')}>
@@ -275,7 +278,7 @@ export function AdminDashboard({lang,onClose,onOpenReports,initialSection='summa
          ]}/>
        </DashboardPanel>
       </div>
-     </div>}
+     </div></AdminFold>}
 
      {section==='pets'&&<>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -293,21 +296,7 @@ export function AdminDashboard({lang,onClose,onOpenReports,initialSection='summa
          ]}/>
        </DashboardPanel>
        <DashboardPanel title={l('Mascotas','Pets')} info={l('Solo las cuentas de la página cargada; usa Usuarios para avanzar entre registros.','Only accounts on the loaded page; use Users to browse further.')}>
-        <ul className="ac-rows">
-         {users.flatMap(u=>u.pets.map(p=>({owner:u.email,id:p.id,name:p.name,species:p.species}))).map(p=>
-          <li key={p.id}>
-           <a href={sharedPetUrl(window.location.origin,p.id)} target="_blank" rel="noopener noreferrer"
-            aria-label={l(`Ver perfil público de ${p.name} en otra pestaña`,`View ${p.name}'s public profile in another tab`)}
-            className="flex min-h-11 items-center gap-3 rounded-xl px-2 py-2 text-[#204E4A] outline-none hover:bg-[#EDF3E8] focus-visible:bg-[#E1E53F]">
-           <span className="ac-avatar" aria-hidden="true"><AdminGlyph name="paw" size={19}/></span>
-           <div className="ac-row-main">
-            <p>{p.name}</p>
-            <small className="truncate">{p.species} · {p.owner||l('Sin correo','No email')}</small>
-           </div>
-           <span aria-hidden="true" className="ml-auto shrink-0"><AdminGlyph name="chevron" size={16}/></span>
-           </a>
-          </li>)}
-        </ul>
+        <AdminPetBrowser lang={lang} users={users}/>
         {users.every(u=>u.pets.length===0)&&<p className="ac-empty">{l('No hay mascotas en esta página.','No pets on this page.')}</p>}
         <button type="button" onClick={()=>selectSection('users')} className="mt-3 min-h-11 rounded-full bg-[#E1E53F] px-4 text-[13px] font-bold">{l('Ver cuentas','View accounts')}</button>
        </DashboardPanel>
@@ -378,7 +367,7 @@ export function AdminDashboard({lang,onClose,onOpenReports,initialSection='summa
        <Stat icon="paw" label={l('Con mascota','With pets')} value={overview.people.with_pet}/>
        <Stat icon="layers" label={l('Sin mascota','Without pet')} value={overview.people.without_pet}/>
       </div>
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2"><DashboardPanel title={l('Antigüedad de las cuentas','Account age')} info={l('Cuentas existentes agrupadas por fecha de alta. No es una serie histórica.','Existing accounts grouped by signup date. This is not a historical time series.')}>
+      <AdminFold icon="calendar" title={l('Antigüedad y cuentas con mascota','Account age and pets')}><div className="grid grid-cols-1 gap-4 xl:grid-cols-2"><DashboardPanel title={l('Antigüedad de las cuentas','Account age')} info={l('Cuentas existentes agrupadas por fecha de alta. No es una serie histórica.','Existing accounts grouped by signup date. This is not a historical time series.')}>
        <AdminCohortColumns
         prior={Math.max(0,overview.people.registered-overview.people.new_30d)}
         older={Math.max(0,overview.people.new_30d-overview.people.new_7d)}
@@ -391,24 +380,14 @@ export function AdminDashboard({lang,onClose,onOpenReports,initialSection='summa
          {label:l('Con mascota','With pets'),count:overview.people.with_pet,color:'#227D58'},
          {label:l('Sin mascota','Without pets'),count:overview.people.without_pet,color:'#B8E3BA'}
         ]}/>
-      </DashboardPanel></div>
+      </DashboardPanel></div></AdminFold>
       <AdminSignupReadout lang={lang} users={users}>{accounts=><>
       <DashboardPanel title={l('Cuentas','Accounts')} info={l('Solo administradores pueden consultar esta lista. Los días activos no son sesiones: son días diferentes con uso medido en los últimos 30.','Only administrators can view this list. Active days are not sessions: they are distinct days with tracked usage in the last 30.')}>
-       <ul className="ac-rows !gap-3">{users.map(u=>{
+       <AdminAccountBrowser lang={lang} users={users}
+        methodOf={u=>{const method=accounts[u.user_id]?.method;return method==='google'?'Google':method==='email'?l('Correo','Email'):method?l('Otro método','Other method'):'—'}}
+        details={u=>{
         const registration=accounts[u.user_id]
-        return <li key={u.user_id} className="min-w-0 space-y-3 rounded-[16px] bg-[#F6F8F2] p-3 sm:p-4">
-         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div className="flex min-w-0 flex-1 basis-44 items-center gap-2.5">
-           <span className="ac-avatar shrink-0" aria-hidden="true">{(u.email||'?').slice(0,1).toUpperCase()}</span>
-           <div className="min-w-0">
-            <p className="text-[13px] font-extrabold text-[#253E35] [overflow-wrap:anywhere]">{u.email||l('Sin correo visible','No visible email')}</p>
-            <small className="text-[11px] text-[#536E64]">{age(u.created_at)}
-             <span className="sm:hidden"> · {u.active_days_30} {u.active_days_30===1?l('día activo','active day'):l('días activos','active days')}</span>
-            </small>
-           </div>
-          </div>
-          <div className="hidden min-w-20 sm:block"><div className="ac-days"><span>{u.active_days_30} {u.active_days_30===1?l('día activo','active day'):l('días activos','active days')}</span><i aria-hidden="true"><b style={{width:Math.min(100,100*u.active_days_30/30)+'%'}}/></i></div></div>
-         </div>
+        return <>
          {registration&&<dl className="grid grid-cols-3 gap-2 rounded-[12px] bg-white px-2.5 py-2 sm:px-3">
           <div>
            <dt className="text-[11px] font-semibold text-[#536E64]">{l('Registro','Sign-up')}</dt>
@@ -448,8 +427,7 @@ export function AdminDashboard({lang,onClose,onOpenReports,initialSection='summa
           {u.has_verified_sandbox_coverage&&<span className="ac-chip ac-chip-good">Sandbox</span>}
           {u.unverified_checkout_attempts>0&&<span className="ac-chip ac-chip-warn">{u.unverified_checkout_attempts} {l('sin verificar','unverified')}</span>}
          </div>}
-        </li>
-       })}</ul>
+        </>}}/>
        <div className="mt-3 flex items-center justify-between">
         <button type="button" disabled={userOffset===0||loading} onClick={()=>setUserOffset(Math.max(0,userOffset-30))}
          className="min-h-11 rounded-full bg-[#F5F6F1] px-4 text-[12px] font-bold hover:bg-[#E1E53F] focus-visible:bg-[#E1E53F] disabled:opacity-40">{l('Anterior','Previous')}</button>

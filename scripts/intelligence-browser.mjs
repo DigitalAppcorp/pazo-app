@@ -36,7 +36,8 @@ try{
    }
    if(url.pathname.includes('/rpc/pazo_admin_behavior_summary_v1'))return reply(report('pazo_admin_behavior_summary_v1',JSON.parse(route.request().postData())))
    if(url.pathname.includes('/rpc/'))return reply(null,503)
-   if(route.request().method()!=='GET')writes++
+   // HEAD only counts rows («Requiere atención»); it reads, never writes.
+   if(!['GET','HEAD'].includes(route.request().method()))writes++
    return reply(null)
   })
   const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(String(e)))

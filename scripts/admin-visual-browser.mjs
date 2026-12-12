@@ -65,7 +65,7 @@ try{
     if(authDriven&&actorId(route.request())!=='96000000-0000-4000-8000-000000000031')return reply({code:'42501'},403)
     return reply(JSON.parse(sql(visualAdmin(`SELECT public.${rpc}(${Number(a.p_days)},${quote(a.p_segment)},${quote(a.p_creative)})`))))
    }
-   if(rpc&&!['pazo_admin_overview','pazo_admin_users','pazo_admin_experiments'].includes(rpc)&&route.request().method()!=='GET')unexpectedWrites++
+   if(rpc&&!['pazo_admin_overview','pazo_admin_users','pazo_admin_experiments','pazo_vigilante_inbox'].includes(rpc)&&route.request().method()!=='GET')unexpectedWrites++
    return reply(null,503)
   })
   const page=await context.newPage();page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(String(e)))
@@ -73,6 +73,8 @@ try{
   await page.addStyleTag({content:font});await page.evaluate(()=>document.fonts.load('700 16px Quicksand'))
   assert.ok(await page.evaluate(()=>Array.from(document.fonts).some(f=>f.family.replaceAll('"','').replaceAll("'",'')==='Quicksand'&&f.status==='loaded')));checks++
   await page.locator('.pa-kpi>strong').first().filter({hasText:'120'}).waitFor()
+  // Phones: the summary blocks start closed behind a tappable row (PO OK 12-dic-2026).
+  if(width<1024)for(const fold of await page.locator('.pazo-admin-fold>summary').all())await fold.click()
   const pwaCounts=page.getByRole('region',{name:lang==='es'?'Instalación de PAZO':'PAZO installation'})
   if(width===320)await pwaCounts.getByText(lang==='es'?'Sin datos aún':'No data yet',{exact:true}).waitFor()
   else{

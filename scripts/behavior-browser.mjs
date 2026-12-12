@@ -43,7 +43,8 @@ try{
    }
    // Other queries intentionally fail: new panel must remain independent.
    if(url.pathname.includes('/rpc/'))return respond({code:'ISOLATED_OTHER_SECTION'},503)
-   if(route.request().method()!=='GET')hostedWrites++
+   // HEAD only counts rows («Requiere atención»); it reads, never writes.
+   if(!['GET','HEAD'].includes(route.request().method()))hostedWrites++
    return respond(null)
   })
   const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>{errors.push(String(e));console.error(String(e))})
