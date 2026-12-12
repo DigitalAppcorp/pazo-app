@@ -5,6 +5,11 @@ Antes de tocar registro, avisos push, cuidados o el panel de Usuarios/Mascotas, 
 **Mejora pendiente y en desarrollo (8-dic-2026): bienvenida entre mascotas.** Antes de programarla, leer [docs/reatraccion/MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md](docs/reatraccion/MEJORA_BIENVENIDA_ENTRE_MASCOTAS.md): idea del PO y sugerencia aprobada tal cual. Solo diseño; sin GO no hay código ni publicación.
 
 ---
+## Producción — panel de administración: entrada directa y barra en el teléfono (12-dic-2026 UTC)
+
+OK del PO en chat: «Sí, empieza» y «Sí, publícalo». PR #226 (`main` `c1f494d2`). Vercel producción `pazo-o2lvm0que-digitalapp.vercel.app`. Las cuentas de administración ven un escudo en el encabezado; enlace propio `#/admin/panel` (última sección) o `#/admin/panel/<sección>`; `AdminEntry` es el único dueño del panel y la tarjeta de «Mi mascota» lo abre. Teléfono: barra inferior Resumen, Usuarios, Mascotas, Soporte y «Más» (lista nativa `#pazo-admin-section`). PC sin cambios. Contrato visual ampliado solo para esto. **NOT_TESTED en un Android real.** Rollback: `pazo-m0jxz4enf-digitalapp.vercel.app`. Pendientes de la revisión: Resumen compacto en el teléfono, Usuarios/Mascotas y PayPal.
+
+---
 ## Despliegue automático GitHub → Vercel (activo desde 12-dic-2026, OK del PO: «Sí, fusiónalo»)
 
 El PO apagó el despliegue automático (`git.deploymentEnabled=false`) porque cada cambio gastaba despliegues de Vercel. Pidió volver a tenerlo sin que un cambio pequeño despliegue. PR #225 (`main` `25eec213`), con `vercel.json` y `scripts/vercel-ignore-build.sh`: solo `main` despliega, y solo si cambió algo que va en la app (`src`, `public`, `api`, HTML, dependencias y configuración de build). Documentación, pruebas, SQL y scripts no despliegan. Si se añade a la app una carpeta o archivo de build nuevo, sumarlo a la lista del script.
