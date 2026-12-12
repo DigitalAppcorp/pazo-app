@@ -5,7 +5,7 @@ import { alertsOfferableHere, readPushStatus } from './pushService'
 
 const ANSWERED_KEY = 'pazo_alerts_home_offer_v1'
 
-export const alertsHomeOfferEnabled = () => (import.meta.env.VITE_PAZO_ALERTS_HOME_OFFER_ENABLED === 'true')
+export const alertsHomeOfferEnabled = () => (import.meta.env.VITE_PAZO_ALERTS_HOME_OFFER_ENABLED !== 'false')
 
 function answeredHere() {
   try { return window.localStorage.getItem(ANSWERED_KEY) === '1' } catch { return true }

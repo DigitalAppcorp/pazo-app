@@ -10,8 +10,8 @@ export type { SocialExitTarget } from './socialExitCore'
 
 const ATTEMPT_KEY = 'pazo_social_exit_attempt_v1'
 
-// Its own switch, off by default, so the jump can be turned off without touching the rest.
-const exitEnabled = () => (import.meta.env.VITE_PAZO_SOCIAL_EXIT_ENABLED === 'true')
+// Its own switch: on unless VITE_PAZO_SOCIAL_EXIT_ENABLED=false, so the jump can be turned off alone.
+const exitEnabled = () => (import.meta.env.VITE_PAZO_SOCIAL_EXIT_ENABLED !== 'false')
 
 /** Inside Instagram, Facebook or a similar app's browser. */
 export const insideSocialBrowser = () => typeof window !== 'undefined' && isInAppBrowser(window.navigator.userAgent)

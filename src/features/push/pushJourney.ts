@@ -13,7 +13,7 @@ export type { JourneyOfferContext } from './pushJourneyCore'
 const SIGNUP_PERMISSION_KEY = 'pazo_push_signup_permission_v1'
 const SOCIAL_EXIT_KEY = 'pazo_push_social_exit_v1'
 
-export const pushJourneyEnabled = () => (import.meta.env.VITE_PAZO_PUSH_JOURNEY_ENABLED === 'true')
+export const pushJourneyEnabled = () => (import.meta.env.VITE_PAZO_PUSH_JOURNEY_ENABLED !== 'false')
 const allowed = () => pushJourneyEnabled() && browserAnalyticsAllowed()
 
 /** Closed category for the email signup. The server stores it and removes it from Auth metadata. */

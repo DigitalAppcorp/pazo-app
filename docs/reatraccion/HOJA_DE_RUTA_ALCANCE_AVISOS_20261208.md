@@ -75,6 +75,14 @@ Nueva sección del aviso, en español e inglés. La fecha se pone al publicar.
 2. Lo que se guarda sigue siendo exactamente la lista de categorías de arriba. Cualquier dato nuevo después exige otro cambio del aviso.
 
 
+### Publicación (12-dic-2026 UTC) — GO del PO
+
+El PO dio el OK el 11-dic-2026, a través de otra sesión y con su Allow: «publicar todas las mejoras de avisos ya, aunque no se hayan probado en un teléfono real».
+
+- **Base de datos:** migración instalada una sola vez con `apply_migration`, fuente `20261211120000` → hospedada `20261212001221`. Comprobado tras instalar: puerta apagada, 0 filas, 2 disparadores, extensión de Usuarios presente, `anon` sin ejecución y `authenticated` sin lectura directa de la tabla. Después se encendió la puerta, el 2026-12-12 00:12:39 UTC.
+- **App:** fusionada en `main` con el aviso vigente desde el 11-dic-2026 y los tres interruptores encendidos por defecto. **Falta desplegarla en Vercel.** Esta sesión no tiene acceso a Vercel, y el despliegue automático desde GitHub está desactivado. Mientras no se despliegue, no se registra nada, porque la app actual no llama a la medición.
+- **Después de desplegar:** abrir PAZO en un teléfono con la sesión iniciada y comprobar que aparece la fila `device`. Probar el salto con Instagram y Facebook en Android y en iPhone, y mirar `social_exit` en Administración.
+
 ## Paso 2 — Sacar a la gente del navegador de Meta sin botones nuevos
 
 **Ataca la causa 1.**
