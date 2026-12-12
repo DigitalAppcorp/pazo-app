@@ -126,6 +126,9 @@ try{
    if(url.hostname==='challenges.cloudflare.com')return route.fulfill({contentType:'application/javascript',body:`window.turnstile={render:(e,o)=>{window.fixtureShield=o;return 'synthetic'},execute:()=>queueMicrotask(()=>window.fixtureShield.callback('SYNTHETIC_'+crypto.randomUUID())),remove:()=>{}}`})
    if(url.origin===project){
     if(request.method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':origin,'access-control-allow-methods':'POST,GET,OPTIONS','access-control-allow-headers':request.headers()['access-control-request-headers']||'*'}})
+    // The alerts measurement has its own PG17 suite; here it answers as switched off.
+    if(url.pathname==='/rest/v1/rpc/pazo_push_journey_record')return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':origin},body:'false'})
+    if(url.pathname==='/rest/v1/rpc/pazo_admin_push_journey_summary')return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':origin},body:'{"enabled":false}'})
     const response=await fetch(bridge,{method:'POST',body:JSON.stringify({path:url.pathname+url.search,method:request.method(),headers:request.headers(),body:request.postData()})})
     if(!response.ok)throw Error(await response.text());const data=await response.json()
     return route.fulfill({status:data.status,contentType:'application/json',headers:{'access-control-allow-origin':origin},body:data.body})

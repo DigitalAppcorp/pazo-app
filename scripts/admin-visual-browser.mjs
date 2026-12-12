@@ -14,7 +14,10 @@ file('supabase/migrations/20261029121000_pazo_admin_visual_summary.sql')
 seedVisualFixture()
 const cache=new Map(),report=a=>{const k=JSON.stringify(a);if(!cache.has(k))cache.set(k,visualReport(a.p_days,a.p_segment,a.p_creative,a.p_audience));return cache.get(k)}
 const font=await visualFontCss()
-process.env.VITE_SUPABASE_URL='https://mrybvqdebbgcayuvgkkr.supabase.co';process.env.VITE_SUPABASE_PUBLISHABLE_KEY='sb_publishable_synthetic'
+process.env.VITE_SUPABASE_URL='https://mrybvqdebbgcayuvgkkr.supabase.co';
+// The alerts improvements have their own suites; this one checks its feature in isolation.
+for (const flag of ['PUSH_JOURNEY','SOCIAL_EXIT','ALERTS_HOME_OFFER']) process.env[`VITE_PAZO_${flag}_ENABLED`] = 'false'
+process.env.VITE_SUPABASE_PUBLISHABLE_KEY='sb_publishable_synthetic'
 const server=await createServer({logLevel:'error',server:{host:'127.0.0.1',port:5363,strictPort:true}})
 const out='artifacts/admin-visual/browser';fs.mkdirSync(out,{recursive:true})
 let browser,checks=0;const cases=[],errors=[]

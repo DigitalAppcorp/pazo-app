@@ -11,6 +11,8 @@ const sessionKey = `sb-${new URL(host).hostname.split('.')[0]}-auth-token`
 process.env.VITE_SUPABASE_URL = host
 process.env.VITE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_synthetic'
 process.env.VITE_PAZO_PENDING_CAMPAIGN_ENABLED = 'true'
+// The alerts improvements have their own suites; this one checks its feature in isolation.
+for (const flag of ['PUSH_JOURNEY','SOCIAL_EXIT','ALERTS_HOME_OFFER']) process.env[`VITE_PAZO_${flag}_ENABLED`] = 'false'
 const origin = 'http://127.0.0.1:5357'
 const owner = '11000000-0000-4000-8000-000000000001'
 const other = '11000000-0000-4000-8000-000000000002'
